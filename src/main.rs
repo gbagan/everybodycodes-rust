@@ -10,37 +10,37 @@ use aoc::*;
 
 struct Solution {
     year: String,
-    day: String,
+    quest: String,
     func1: fn(&String) -> (String, Duration),
     func2: fn(&String) -> (String, Duration),
     func3: fn(&String) -> (String, Duration),
 }
 
 macro_rules! solution {
-    ($year:tt, $day:tt) => {{
+    ($year:tt, $quest:tt) => {{
         let year = stringify!($year).strip_prefix("year").unwrap().to_string(); 
-        let day = stringify!($day).strip_prefix("day").unwrap().to_string();
+        let quest = stringify!($quest).strip_prefix("quest").unwrap().to_string();
         let func1 = |input: &String| {
             let instant = Instant::now();
-            let p1 = $year::$day::part1(input);
+            let p1 = $year::$quest::part1(input);
             let elapsed = instant.elapsed();
             (p1.to_string(), elapsed)
         };
 
         let func2 = |input: &String| {
             let instant = Instant::now();
-            let p2 = $year::$day::part2(input);
+            let p2 = $year::$quest::part2(input);
             let elapsed = instant.elapsed();
             (p2.to_string(), elapsed)
         };
         let func3 = |input: &String| {
             let instant = Instant::now();
-            let p3 = $year::$day::part3(input);
+            let p3 = $year::$quest::part3(input);
             let elapsed = instant.elapsed();
             (p3.to_string(), elapsed)
         };
 
-        Solution { year, day, func1, func2, func3 }
+        Solution { year, quest, func1, func2, func3 }
     }};
 }
 
@@ -61,7 +61,7 @@ fn main() {
 enum Cmd { Time, Solve, Slowest }
 
 
-fn solve(arg_year: Option<String>, arg_day: Option<String>, cmd: Cmd) {
+fn solve(arg_year: Option<String>, arg_quest: Option<String>, cmd: Cmd) {
     let solutions = solutions();
 
     //let mut durations = Vec::new();
@@ -69,21 +69,21 @@ fn solve(arg_year: Option<String>, arg_day: Option<String>, cmd: Cmd) {
     //let mut solved = 0;
     //let mut duration = Duration::ZERO;
 
-    for Solution { year, day, func1, func2, func3 } in &solutions {
+    for Solution { year, quest, func1, func2, func3 } in &solutions {
         if arg_year.as_ref().map(|x| x != year).unwrap_or(false)
-            || arg_day.as_ref().map(|x| x != day).unwrap_or(false) {
+            || arg_quest.as_ref().map(|x| x != quest).unwrap_or(false) {
             continue
         }
         
-        let path1 = Path::new("inputs").join(year).join(format!("{day}_1"));
-        let path2 = Path::new("inputs").join(year).join(format!("{day}_2"));
-        let path3 = Path::new("inputs").join(year).join(format!("{day}_3"));
+        let path1 = Path::new("inputs").join(year).join(format!("{quest}_1"));
+        let path2 = Path::new("inputs").join(year).join(format!("{quest}_2"));
+        let path3 = Path::new("inputs").join(year).join(format!("{quest}_3"));
 
         let paths = [path1, path2, path3];
         let funcs = [func1, func2, func3];
 
         if cmd == Cmd::Solve {
-            println!("{year} Day {day}.");
+            println!("{year} Quest {quest}.");
         }
         for (i, (path, func)) in paths.iter().zip(funcs).enumerate() {
             if let Ok(data) = read_to_string(&path) {
@@ -125,7 +125,7 @@ fn download(arg_year: &Option<String>, arg_day: &Option<String>) {
 
     let years_and_days = match (arg_year, arg_day) {
         (Some(year), Some(day)) => vec!((year.to_string(), day.to_string())),
-        _ => solutions().iter().map(|sol| (sol.year.clone(), sol.day.clone())).collect()
+        _ => solutions().iter().map(|sol| (sol.year.clone(), sol.quest.clone())).collect()
     };
     for (year, day) in years_and_days {
         let day2 = day.trim_start_matches("0");
@@ -148,7 +148,7 @@ fn download(arg_year: &Option<String>, arg_day: &Option<String>) {
 
 fn solutions() -> Vec<Solution> {
     vec![
-        solution!(year2026, day01),
-        solution!(year2026, day02),
+        solution!(year2026, quest01),
+        solution!(year2026, quest02),
     ]
 }
