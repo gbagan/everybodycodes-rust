@@ -8,4 +8,5 @@ pub mod util;
 
 pub mod year2026 {
     pub mod day01;
+    pub mod day02;
 }

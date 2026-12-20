@@ -3,7 +3,7 @@ use std::env::args;
 use std::fs::{create_dir, read_to_string};
 use std::sync::Arc;
 use std::time::{Duration, Instant};
-use ansi_term::Color::{Red, Yellow, Green};
+//use ansi_term::Color::{Red, Yellow, Green};
 use reqwest::blocking::Client;
 use reqwest::cookie::Jar;
 use aoc::*;
@@ -66,8 +66,8 @@ fn solve(arg_year: Option<String>, arg_day: Option<String>, cmd: Cmd) {
 
     //let mut durations = Vec::new();
 
-    let mut solved = 0;
-    let mut duration = Duration::ZERO;
+    //let mut solved = 0;
+    //let mut duration = Duration::ZERO;
 
     for Solution { year, day, func1, func2, func3 } in &solutions {
         if arg_year.as_ref().map(|x| x != year).unwrap_or(false)
@@ -95,10 +95,10 @@ fn solve(arg_year: Option<String>, arg_day: Option<String>, cmd: Cmd) {
         }
     }
 
-    println!("Solved: {solved}");
+    //println!("Solved: {solved}");
     match cmd {
         Cmd::Solve => {},
-        Cmd::Time => println!("Duration: {} μs", duration.as_micros()),
+        Cmd::Time => panic!("not implemented"), //println!("Duration: {} μs", duration.as_micros()),
         Cmd::Slowest => panic!("not implemented"),
         /*
             durations.sort_unstable_by_key(|p| p.0);
@@ -149,5 +149,6 @@ fn download(arg_year: &Option<String>, arg_day: &Option<String>) {
 fn solutions() -> Vec<Solution> {
     vec![
         solution!(year2026, day01),
+        solution!(year2026, day02),
     ]
 }
