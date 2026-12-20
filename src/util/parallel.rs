@@ -1,0 +1,380 @@
+use std::ops::{Add, Range, RangeInclusive};
+use std::thread;
+use std::sync::atomic::{AtomicUsize, Ordering};
+use num_traits::Zero;
+
+use crate::util::constants::*;
+
+pub trait ParallelIterator: Sized + Send {
+    type Item: Send;
+    
+    fn get(&self, index: usize) -> Option<Self::Item>;
+
+    fn start(&self) -> usize;
+
+    fn end(&self) -> usize;
+
+    fn map<F, A>(self, f: F) -> Map<Self, F>
+    where
+        F: Fn(Self::Item) -> A + Sync + Send,
+        A: Send,
+    {
+        Map::new(self, f)
+    }
+
+    fn filter<F>(self, f: F) -> Filter<Self, F>
+    where
+        F: Fn(&Self::Item) -> bool + Sync + Send,
+    {
+        Filter::new(self, f)
+    }
+
+    fn filter_map<F, A>(self, f: F) -> FilterMap<Self, F>
+    where
+        F: Fn(&Self::Item) -> Option<A> + Sync + Send,
+        A: Send,
+    {
+        FilterMap::new(self, f)
+    }
+
+    fn for_each<F>(self, f: F)
+    where F: Fn(Self::Item) + Sync + Send,
+    Self: Sized + Send + Sync,
+    {
+        let counter = AtomicUsize::new(self.start());
+        thread::scope(|scope| {
+            for _ in 0..THREADS {
+                scope.spawn(|| {
+                    while let i = counter.fetch_add(1, Ordering::Relaxed) && i < self.end() {
+                        if let Some(res) = self.get(i) {
+                            f(res);
+                        }
+                    }
+                });
+            }
+        })
+    }
+
+
+    fn reduce<I, R>(self, id: I, r: R) -> Self::Item
+    where
+        I: Fn() -> Self::Item + Sync + Send,
+        R: Fn(&Self::Item, &Self::Item) -> Self::Item + Sync + Send,
+        Self: Sized + Send + Sync,
+    {
+        let mut results: [Self::Item; THREADS] = std::array::from_fn(|_| id());
+        let counter = AtomicUsize::new(self.start());
+        thread::scope(|scope| {
+            for res in &mut results {
+                scope.spawn(|| {
+                    while let i = counter.fetch_add(1, Ordering::Relaxed) && i < self.end() {
+                        if let Some(x) = self.get(i) {
+                            *res = r(res, &x);
+                        }
+                    }
+                });
+            }
+        });
+        results.iter().fold(id(), |x, y| r(&x, y))
+    }
+
+    fn sum(self) -> Self::Item
+    where
+        Self: Sized + Send + Sync,
+        Self::Item: Add + Copy + Zero,
+    {
+        self.reduce(Self::Item::zero, |&x, &y| x+y)
+    }
+}
+
+
+pub trait IntoParallelIterator {
+    type Iter: ParallelIterator<Item = Self::Item>;
+    type Item: Send;
+
+    fn par_iter(self) -> Self::Iter;
+}
+
+
+// slice
+
+pub struct SliceIter<'a, T: Sync> {
+    slice: &'a [T],
+}
+
+impl<'a, T: Send + Sync + 'a> IntoParallelIterator for &'a [T] {
+    type Item = &'a T;
+    type Iter = SliceIter<'a, T>;
+
+    fn par_iter(self) -> Self::Iter {
+        SliceIter { slice: self }
+    }
+}
+
+impl<'a, T: Send + Sync> SliceIter<'a, T> {
+    pub fn chunks(&self, k: usize) -> ChunkIter<'a, T> {
+        ChunkIter { slice: self.slice, size: k  }
+    }
+
+    pub fn chunks_with_index(&self, k: usize) -> ChunkWithIndexIter<'a, T> {
+        ChunkWithIndexIter { slice: self.slice, size: k  }
+    }
+}
+
+impl<'a, T: Send + Sync> ParallelIterator for SliceIter<'a, T> {
+    type Item = &'a T;
+    
+    fn get(&self, index: usize) -> Option<Self::Item> {
+        Some(&self.slice[index])
+    }
+
+    fn start(&self) -> usize {
+        0
+    }
+
+    fn end(&self) -> usize {
+        self.slice.len()
+    }
+}
+
+// chunks
+
+pub struct ChunkIter<'a, T: Sync> {
+    slice: &'a [T],
+    size: usize,
+}
+
+impl<'a, T: Send + Sync> ParallelIterator for ChunkIter<'a, T>
+where
+{
+    type Item = &'a [T];
+    
+    fn get(&self, index: usize) -> Option<Self::Item> {
+        let start = self.size * index;
+        let end = (self.size * (index + 1)).min(self.slice.len());
+        Some(&self.slice[start..end])
+    }
+
+    fn start(&self) -> usize {
+        0
+    }
+
+    fn end(&self) -> usize {
+        self.slice.len().div_ceil(self.size)
+    }
+}
+
+pub struct ChunkWithIndexIter<'a, T: Sync> {
+    slice: &'a [T],
+    size: usize,
+}
+
+impl<'a, T: Send + Sync> ParallelIterator for ChunkWithIndexIter<'a, T>
+where
+{
+    type Item = (usize, &'a [T]);
+    
+    fn get(&self, index: usize) -> Option<Self::Item> {
+        let start = self.size * index;
+        let end = (self.size * (index + 1)).min(self.slice.len());
+        Some((start, &self.slice[start..end]))
+    }
+
+    fn start(&self) -> usize {
+        0
+    }
+
+    fn end(&self) -> usize {
+        self.slice.len().div_ceil(self.size)
+    }
+}
+
+
+// vec
+
+impl<'a, T: Send + Sync + 'a> IntoParallelIterator for &'a Vec<T> {
+    type Item = &'a T;
+    type Iter = SliceIter<'a, T>;
+
+    fn par_iter(self) -> Self::Iter {
+        <&[T]>::par_iter(self)
+    }
+}
+
+// ranges
+
+pub struct RangeIter<T: Sync> {
+    range: Range<T>,
+}
+
+impl IntoParallelIterator for Range<usize> {
+    type Item = usize;
+    type Iter = RangeIter<usize>;
+
+    fn par_iter(self) -> Self::Iter {
+        RangeIter { range: self }
+    }
+}
+
+impl ParallelIterator for RangeIter<usize>
+where
+{
+    type Item = usize;
+    
+    fn get(&self, index: usize) -> Option<Self::Item> {
+        Some(index)
+    }
+
+    fn start(&self) -> usize {
+        self.range.start
+    }
+
+    fn end(&self) -> usize {
+        self.range.end
+    }
+}
+
+// inclusive ranges
+
+pub struct RangeInclusiveIter<T: Sync> {
+    range: RangeInclusive<T>,
+}
+
+impl IntoParallelIterator for RangeInclusive<usize> {
+    type Item = usize;
+    type Iter = RangeInclusiveIter<usize>;
+
+    fn par_iter(self) -> Self::Iter {
+        RangeInclusiveIter { range: self }
+    }
+}
+
+impl ParallelIterator for RangeInclusiveIter<usize>
+where
+{
+    type Item = usize;
+    
+    fn get(&self, index: usize) -> Option<Self::Item> {
+        Some(index)
+    }
+
+    fn start(&self) -> usize {
+        *self.range.start()
+    }
+
+    fn end(&self) -> usize {
+        self.range.end() + 1
+    }
+}
+
+
+
+// map
+
+pub struct Map<I: ParallelIterator, F> {
+    base: I,
+    f: F,
+} 
+
+impl<I, F> Map<I, F>
+where
+    I: ParallelIterator,
+{
+    fn new(base: I, f: F) -> Self {
+        Self { base, f }
+    }
+}
+
+impl<I, F, A> ParallelIterator for Map<I, F>
+where
+    I: ParallelIterator,
+    F: Fn(I::Item) -> A + Sync + Send,
+    A: Send,
+{
+    type Item = A;
+    
+    fn get(&self, index: usize) -> Option<Self::Item> {
+        self.base.get(index).map(&self.f)
+    }
+
+    fn start(&self) -> usize {
+        self.base.start()
+    }
+
+    fn end(&self) -> usize {
+        self.base.end()
+    }
+}
+
+// filter
+
+pub struct Filter<I: ParallelIterator, F> {
+    base: I,
+    f: F,
+} 
+
+impl<I, F> Filter<I, F>
+where
+    I: ParallelIterator,
+{
+    fn new(base: I, f: F) -> Self {
+        Self { base, f }
+    }
+}
+
+impl<I, F> ParallelIterator for Filter<I, F>
+where
+    I: ParallelIterator,
+    F: Fn(&I::Item) -> bool + Sync + Send,
+{
+    type Item = I::Item;
+    
+    fn get(&self, index: usize) -> Option<Self::Item> {
+        self.base.get(index).and_then(|x|if (self.f)(&x) {Some(x)} else {None})
+    }
+
+    fn start(&self) -> usize {
+        self.base.start()
+    }
+
+    fn end(&self) -> usize {
+        self.base.end()
+    }
+}
+
+// filter_map
+
+pub struct FilterMap<I: ParallelIterator, F> {
+    base: I,
+    f: F,
+} 
+
+impl<I, F> FilterMap<I, F>
+where
+    I: ParallelIterator,
+{
+    fn new(base: I, f: F) -> Self {
+        Self { base, f }
+    }
+}
+
+impl<I, F, A> ParallelIterator for FilterMap<I, F>
+where
+    I: ParallelIterator,
+    F: Fn(I::Item) -> Option<A> + Sync + Send,
+    A: Send,
+{
+    type Item = A;
+    
+    fn get(&self, index: usize) -> Option<Self::Item> {
+        self.base.get(index).and_then(&self.f)
+    }
+
+    fn start(&self) -> usize {
+        self.base.start()
+    }
+
+    fn end(&self) -> usize {
+        self.base.end()
+    }
+}
