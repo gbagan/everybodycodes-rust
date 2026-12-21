@@ -3,7 +3,7 @@ use std::env::args;
 use std::fs::{create_dir, read_to_string};
 use std::sync::Arc;
 use std::time::{Duration, Instant};
-//use ansi_term::Color::{Red, Yellow, Green};
+use ansi_term::Color::{Red, Yellow, Green};
 use reqwest::blocking::Client;
 use reqwest::cookie::Jar;
 use aoc::*;
@@ -85,12 +85,39 @@ fn solve(arg_year: Option<String>, arg_quest: Option<String>, cmd: Cmd) {
         if cmd == Cmd::Solve {
             println!("{year} Quest {quest}.");
         }
-        for (i, (path, func)) in paths.iter().zip(funcs).enumerate() {
+        for (part, (path, func)) in paths.iter().zip(funcs).enumerate() {
             if let Ok(data) = read_to_string(&path) {
-                let (result, _) = func(&data);
+                let (result, mut elapsed) = func(&data);
                 //let microseconds1 = elapsed1.as_micros();
                 //let microseconds2 = elapsed1.as_micros();
-                println!("    Part {}: {result}", i+1);
+                if cmd == Cmd::Solve {
+                    println!("    Part {}: {result}", part+1);
+                } else {
+                    let microseconds = elapsed.as_micros();
+                    let mut elapsed_vec = Vec::new();
+                    let iterations = if microseconds < 5000 {100} else {20};
+                    for _ in 0..iterations {
+                        let data = data.clone();
+                        elapsed_vec.push(func(&data).1);
+                    }
+                    elapsed = *elapsed_vec.select_nth_unstable(iterations/2-1).1;
+                    let microseconds = elapsed.as_micros();
+                    let nanoseconds = elapsed.as_nanos();
+                    let text = if microseconds <= 5 {
+                        format!("{nanoseconds} ns")
+                    } else {
+                        format!("{microseconds} μs")
+                    };
+                    let text =
+                        if microseconds < 1000 {
+                            Green.paint(text)
+                        } else if microseconds < 100_000 {
+                            Yellow.bold().paint(text)
+                        } else {
+                            Red.bold().paint(text)
+                        };
+                    println!("{year} Quest {quest} part {} in {text}, median over {iterations} iterations.", part + 1);
+                }
             }
         }
     }
@@ -150,5 +177,6 @@ fn solutions() -> Vec<Solution> {
     vec![
         solution!(year2026, quest01),
         solution!(year2026, quest02),
+        solution!(year2026, quest03),
     ]
 }
