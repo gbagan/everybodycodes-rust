@@ -88,8 +88,6 @@ fn solve(arg_year: Option<String>, arg_quest: Option<String>, cmd: Cmd) {
         for (part, (path, func)) in paths.iter().zip(funcs).enumerate() {
             if let Ok(data) = read_to_string(&path) {
                 let (result, mut elapsed) = func(&data);
-                //let microseconds1 = elapsed1.as_micros();
-                //let microseconds2 = elapsed1.as_micros();
                 if cmd == Cmd::Solve {
                     println!("    Part {}: {result}", part+1);
                 } else {
@@ -178,5 +176,6 @@ fn solutions() -> Vec<Solution> {
         solution!(year2026, quest01),
         solution!(year2026, quest02),
         solution!(year2026, quest03),
+        solution!(year2026, quest04),
     ]
 }

@@ -1,16 +1,16 @@
 pub fn part1(input: &str) -> usize {
-    solve_part::<5>(input)
+    solve::<5>(input)
 }
 
 pub fn part2(input: &str) -> usize {
-    solve_part::<9>(input)
+    solve::<9>(input)
 }
 
 pub fn part3(input: &str) -> usize {
-    solve_part::<9>(input)
+    solve::<9>(input)
 }
 
-fn solve_part<const N: usize>(input: &str) -> usize {
+fn solve<const N: usize>(input: &str) -> usize {
     input.lines().map(|line| {
         let pairs: Vec<_> = line.as_bytes().chunks(4).map(|chk| {
             let x = (chk[0] - b'0' - 1) as usize;
