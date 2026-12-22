@@ -12,7 +12,6 @@ pub fn part3(input: &str) -> u32 {
     input.iter_unsigned().map(complete_square3).sum()
 }
 
-
 fn complete_square(n: u32) -> u32 {
     let m = (n-1).isqrt() + 1;
     m * m - n

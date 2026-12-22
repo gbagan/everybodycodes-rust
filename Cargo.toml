@@ -13,6 +13,7 @@ overflow-checks = false
 aes = "0.9.4"
 ahash = "0.8.17"
 ansi_term = "0.12.1"
+arrayvec = "0.7.9"
 cbc = { version = "0.2", features = ["alloc"] }
 memchr = "2.8.4"
 num-traits = "0.2.19"
