@@ -11,12 +11,14 @@ pub fn part3(input: &str) -> usize {
 }
 
 fn solve<const N: usize>(input: &str) -> usize {
+    let mut pairs = Vec::with_capacity(N*N/2);
     input.lines().map(|line| {
-        let pairs: Vec<_> = line.as_bytes().chunks(4).map(|chk| {
+        pairs.clear();
+        pairs.extend(line.as_bytes().chunks(4).map(|chk| {
             let x = (chk[0] - b'0' - 1) as usize;
             let y = (chk[2] - b'0' - 1) as usize;
             if chk[1] == b'<' { (x, y) } else { (y, x) }
-        }).collect();
+        }));
         solve_pairs::<N>(&pairs)
     }).sum()
 }

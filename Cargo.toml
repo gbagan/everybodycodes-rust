@@ -10,8 +10,11 @@ overflow-checks = false
 # See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
 
 [dependencies]
+aes = "0.9.4"
 ahash = "0.8.17"
 ansi_term = "0.12.1"
+cbc = { version = "0.2", features = ["alloc"] }
 memchr = "2.8.4"
 num-traits = "0.2.19"
-reqwest = { version = "0.13", features = ["blocking", "cookies"] }
+serde_json = "1.0.157"
+ureq = "3.6.0"

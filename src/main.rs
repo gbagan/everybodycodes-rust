@@ -1,11 +1,13 @@
 use std::path::Path;
 use std::env::args;
-use std::fs::{create_dir, read_to_string};
-use std::sync::Arc;
+use std::fs::read_to_string;
 use std::time::{Duration, Instant};
 use ansi_term::Color::{Red, Yellow, Green};
-use reqwest::blocking::Client;
-use reqwest::cookie::Jar;
+use serde_json::Value;
+use aes::Aes256;
+use cbc::Decryptor;
+use cbc::cipher::block_padding::Pkcs7;
+use cbc::cipher::{BlockModeDecrypt, KeyIvInit};
 use aoc::*;
 
 struct Solution {
@@ -137,37 +139,97 @@ fn solve(arg_year: Option<String>, arg_quest: Option<String>, cmd: Cmd) {
     }
 }
 
-fn download(arg_year: &Option<String>, arg_day: &Option<String>) {
-    let home = std::env::var("HOME").unwrap();
-    let cookie_file = format!("{}/.adventofcode.session", home);
-    let jar = Arc::new(Jar::default());
-    let session = std::fs::read_to_string(cookie_file).expect("failed to read ~/.adventofcode.session");
-    let url = reqwest::Url::parse("https://adventofcode.com").expect("parse failed");
-    jar.add_cookie_str(&format!("session={}", session.trim()), &url);
-    let client = Client::builder()
-        .cookie_provider(jar.clone())
-        .build().expect("http client creation failed");
+fn request(cookie: &str, url: &str, field: &str) -> Result<String, String> {
+    let mut response = ureq::get(url)
+        .header("Cookie", format!("everybody-codes={cookie}"))
+        // .header("User-Agent", USER_AGENT)
+        .call()
+        .map_err(|e| format!("HTTP request failed for URL \"{url}\": {e}"))?;
+    let body = response.body_mut().read_to_string().map_err(|e| format!("Unable to read response from \"{url}\": {e}"))?;
+    let json: Value = serde_json::from_str(&body).map_err(|e| format!("Invalid JSON from \"{url}\": {e}"))?;
+    match json.get(field) {
+        Some(Value::String(s)) => Ok(s.clone()),
+        Some(Value::Null) | None => Err(format!("Field \"{field}\" missing from JSON response")),
+        Some(other) => Ok(other.to_string()),
+    }
+}
 
-    let years_and_days = match (arg_year, arg_day) {
-        (Some(year), Some(day)) => vec!((year.to_string(), day.to_string())),
-        _ => solutions().iter().map(|sol| (sol.year.clone(), sol.quest.clone())).collect()
+fn decode_hex(hex: &str) -> Result<Vec<u8>, String> {
+    let hex = hex.trim();
+    if hex.len() % 2 != 0 || !hex.is_ascii() {
+        return Err("Invalid hex encoded data".to_string());
+    }
+    (0..hex.len())
+        .step_by(2)
+        .map(|i| u8::from_str_radix(&hex[i..i + 2], 16).map_err(|e| format!("Invalid hex encoded data: {e}")))
+        .collect()
+}
+
+pub fn download_notes(cookie: &str, event: &str, quest: &str, part: i32) -> Result<String, String> {
+    let url = "https://api.everybody.codes/user/me";
+    let seed = request(&cookie, url, "seed")
+        .map_err(|e| format!("{e}. The session cookie is probably expired or invalid, log in again and update ~/everybodycodes.session"))?;
+    if seed == "0" {
+        return Err("Invalid seed parameter. Check that session cookie is valid".to_string());
+    }
+
+    let url = format!("https://everybody.codes/assets/{event}/{quest}/input/{seed}.json");
+    let encrypted = request(&cookie, &url, &part.to_string())
+        .map_err(|e| format!("Unable to read encrypted data ({e}). Check that event, quest and part are correct"))?;
+    let key = request(&cookie, &format!("https://api.everybody.codes/event/{event}/quest/{quest}"), &format!("key{part}"))
+        .map_err(|e| format!("Unable to read decryption key ({e}). Check that previous parts are solved"))?;
+
+    let key = key.as_bytes();
+    if key.len() != 32 {
+        return Err(format!("Unexpected decryption key length {}", key.len()));
+    }
+    let data = decode_hex(&encrypted)?;
+    let decrypted = Decryptor::<Aes256>::new_from_slices(key, &key[..16])
+        .map_err(|e| format!("Invalid key: {e}"))?
+        .decrypt_padded_vec::<Pkcs7>(&data)
+        .map_err(|e| format!("Unable to decrypt notes: {e}"))?;
+    String::from_utf8(decrypted).map_err(|e| format!("Decrypted notes are not valid UTF-8: {e}"))
+}
+
+pub fn download_to(cookie: &str, year: &str, quest: &str, part: i32, path: &Path) -> Result<String, String> {
+    let notes = download_notes(cookie, year, quest, part)?;
+    if let Some(parent) = path.parent() {
+        std::fs::create_dir_all(parent).map_err(|e| format!("Unable to create \"{}\": {e}", parent.display()))?;
+    }
+    std::fs::write(path, &notes).map_err(|e| format!("Unable to write \"{}\": {e}", path.display()))?;
+    Ok(notes)
+}
+
+
+fn download(arg_year: &Option<String>, arg_quest: &Option<String>) {
+    let home = std::env::var("HOME").unwrap();
+    let cookie_file = format!("{}/.everybodycodes.session", home);
+
+    let session = std::fs::read_to_string(cookie_file)
+        .expect("failed to read ~/.everybodycodes.session");
+
+    let years_and_quests = match (arg_year, arg_quest) {
+        (Some(year), Some(day)) => vec![(year.to_string(), day.to_string())],
+        _ => solutions()
+            .iter()
+            .map(|sol| (sol.year.clone(), sol.quest.clone()))
+            .collect(),
     };
-    for (year, day) in years_and_days {
-        let day2 = day.trim_start_matches("0");
-        println!("Downloading year {year} day {day2}");
-        let dir_path = Path::new("inputs").join(&year);
-        let _ = create_dir(dir_path);
-        let url = format!("https://adventofcode.com/{year}/day/{day2}/input");
-        let response = client.get(url).send().expect("Request to adventofcode failed");
-        let status = response.status().as_u16();
-        let body = response.text().unwrap();
-        if status != 200 {
-            println!("Request failed: {body}");
-            return; 
+
+    for (year, quest) in years_and_quests {
+        let quest2 = quest.trim_start_matches("0");
+
+        println!("Downloading year {year} quest {quest2}");
+
+        for part in [1, 2, 3] {
+            let path = Path::new("inputs").join(&year).join(&format!("{}_{}", quest, part));
+            if let Err(e) = download_to(&session, &year, &quest, part, &path) {
+                println!("{e}");
+                return;
+            }
+            println!("Input saved to {}", path.display());
         }
-        let input_path = format!("inputs/{year}/{day}");
-        std::fs::write(&input_path, body).expect("Failed to write input file");
-        println!("Input saved to {}", input_path);
+       
     }
 }
 
@@ -177,5 +239,6 @@ fn solutions() -> Vec<Solution> {
         solution!(year2026, quest02),
         solution!(year2026, quest03),
         solution!(year2026, quest04),
+        solution!(year2026, quest05),
     ]
 }

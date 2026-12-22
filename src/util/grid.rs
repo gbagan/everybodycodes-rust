@@ -3,8 +3,8 @@ use std::ops::{Index, IndexMut};
 
 #[derive(Clone, PartialEq, Eq, Hash)]
 pub struct Grid<T> {
-    pub width: usize,
-    pub height: usize,
+    width: usize,
+    height: usize,
     pub vec: Vec<T>,
 }
 
@@ -17,6 +17,21 @@ impl<T: Copy> Grid<T> {
     pub fn new(width: usize, height: usize, init_value: T) -> Grid<T> {
         let vec = vec![init_value; width * height];
         Grid { width, height, vec }
+    }
+
+    #[inline]
+    pub fn width(&self) -> usize {
+        self.width
+    }
+
+    #[inline]
+    pub fn height(&self) -> usize {
+        self.height
+    }
+
+    #[inline]
+    pub fn len(&self) -> usize {
+        self.vec.len()
     }
 
     pub fn map<A, F>(&self, f: F) -> Grid<A> where F: FnMut(&T) -> A{
@@ -81,6 +96,11 @@ impl<T: Copy> Grid<T> {
     #[inline]
     pub fn values(&self) ->  impl Iterator<Item = T> {
         self.vec.iter().copied()
+    }
+
+    #[inline]
+    pub fn values_mut(&mut self) ->  impl Iterator<Item = &mut T> {
+        self.vec.iter_mut()
     }
 
     pub fn swap(&mut self, x1: usize, y1: usize, x2: usize, y2: usize) {

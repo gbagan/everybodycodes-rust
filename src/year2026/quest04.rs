@@ -45,7 +45,7 @@ pub fn part3(input: &str) -> usize {
     // group by quest and part
     for group in results.chunk_by(|t1, t2| t1.1 == t2.1 && t1.2 == t2.2) {
         let award = 50 * group[0].2;
-        for (idx, &(id, _,  _, time)) in enumerate_with_tie(group.iter(), |p| p.3) {
+        for (idx, &(id, _,  _, _)) in enumerate_with_tie(group.iter(), |p| p.3) {
             scores[id-1] += award.saturating_sub(idx);
         }
     }
