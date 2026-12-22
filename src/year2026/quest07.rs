@@ -22,6 +22,21 @@ pub fn part3(input: &str) -> u32 {
         .reduce(|| 0, |&x, &y| x.max(y))
 }
 
+fn parse_network(input: &str) -> (Vec<usize>, Vec<(u32, usize, usize)>) {
+    let lines: Vec<_> = input.lines().collect();
+    let mut connections = Vec::with_capacity(10 * lines.len());
+    let mut entries = Vec::with_capacity(lines.len());
+    for &line in &lines {
+        let mut it = line.iter_unsigned::<usize>().skip(1);
+        let energy = it.next().unwrap() as u32;
+        let start = connections.len();
+        connections.extend(it.map(|conn| conn - 1));
+        let end = connections.len();
+        entries.push((energy, start, end));
+    }
+    (connections, entries)
+}
+
 fn solve2<const STRENGTH: usize, const LIMIT: u32>(network: &[(u32, &[usize])], start: usize) -> u32 {
     let mut current = vec![[0; STRENGTH]; network.len()];
     let mut next = vec![[0; STRENGTH]; network.len()];
@@ -96,19 +111,4 @@ fn solve(input: &str, init_strength: u32) -> u32 {
     }
 
     total
-}
-
-fn parse_network(input: &str) -> (Vec<usize>, Vec<(u32, usize, usize)>) {
-    let lines: Vec<_> = input.lines().collect();
-    let mut connections = Vec::with_capacity(10 * lines.len());
-    let mut entries = Vec::with_capacity(lines.len());
-    for &line in &lines {
-        let mut it = line.iter_unsigned::<usize>().skip(1);
-        let energy = it.next().unwrap() as u32;
-        let start = connections.len();
-        connections.extend(it.map(|conn| conn - 1));
-        let end = connections.len();
-        entries.push((energy, start, end));
-    }
-    (connections, entries)
 }

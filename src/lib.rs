@@ -10,4 +10,5 @@ pub mod year2026 {
     pub mod quest05;
     pub mod quest06;
     pub mod quest07;
+    pub mod quest08;
 }
