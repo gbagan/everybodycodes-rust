@@ -34,9 +34,9 @@ pub fn part3(input: &str) -> u32 {
     let steps_and_starts = [
         (width+1, top_left_starts),
         (width-1, top_right_starts),
-        (usize::MAX-1, right_starts),
-        (0-width-1, bottom_right_starts),
-        (0-width+1, bottom_left_starts),
+        (0usize.wrapping_sub(1), right_starts),
+        (0usize.wrapping_sub(width+1), bottom_right_starts),
+        (1usize.wrapping_sub(width), bottom_left_starts),
         (2, left_starts),
     ];
     let mut counter = 0;

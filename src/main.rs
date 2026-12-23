@@ -207,6 +207,7 @@ fn download(arg_year: &Option<String>, arg_quest: &Option<String>) {
 
     let session = std::fs::read_to_string(cookie_file)
         .expect("failed to read ~/.everybodycodes.session");
+    let session = session.trim();
 
     let years_and_quests = match (arg_year, arg_quest) {
         (Some(year), Some(day)) => vec![(year.to_string(), day.to_string())],
@@ -223,7 +224,7 @@ fn download(arg_year: &Option<String>, arg_quest: &Option<String>) {
 
         for part in [1, 2, 3] {
             let path = Path::new("inputs").join(&year).join(&format!("{}_{}", quest, part));
-            if let Err(e) = download_to(&session, &year, &quest, part, &path) {
+            if let Err(e) = download_to(&session, &year, &quest2, part, &path) {
                 println!("{e}");
                 return;
             }
@@ -243,5 +244,6 @@ fn solutions() -> Vec<Solution> {
         solution!(year2026, quest06),
         solution!(year2026, quest07),
         solution!(year2026, quest08),
+        solution!(year2026, quest09),
     ]
 }
