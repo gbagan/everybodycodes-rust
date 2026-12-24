@@ -2,6 +2,7 @@ pub mod bits;
 pub mod boxes;
 pub mod constants;
 pub mod coord;
+pub mod frac;
 pub mod graph;
 pub mod grid;
 pub mod heap;

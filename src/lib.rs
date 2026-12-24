@@ -1,4 +1,5 @@
 #![feature(portable_simd)]
+#![feature(iter_next_chunk)]
 
 pub mod util;
 
@@ -15,4 +16,5 @@ pub mod year2026 {
     pub mod quest10;
     pub mod quest11;
     pub mod quest12;
+    pub mod quest13;
 }

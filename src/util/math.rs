@@ -90,6 +90,7 @@ pub trait MathInteger {
 
     fn lcm(self, other: Self) -> Self where Self: PrimInt + ShlAssign<u32> + ShrAssign<u32> {
         let gcd = self.gcd(other);
+        if gcd.is_zero() { return Self::zero() };
         self * (other / gcd)
     }
     
@@ -167,7 +168,6 @@ fn gcd_test() {
 fn modular_inverse_test() {
     assert_eq!(3i64.modular_inverse(11), 4);
 }
-
 
 
 // Given a slice of (ri, mi)
