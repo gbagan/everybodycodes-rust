@@ -68,8 +68,8 @@ fn solve(arg_year: Option<String>, arg_quest: Option<String>, cmd: Cmd) {
 
     //let mut durations = Vec::new();
 
-    //let mut solved = 0;
-    //let mut duration = Duration::ZERO;
+    let mut solved = 0;
+    let mut duration = Duration::ZERO;
 
     for Solution { year, quest, func1, func2, func3 } in &solutions {
         if arg_year.as_ref().map(|x| x != year).unwrap_or(false)
@@ -117,6 +117,7 @@ fn solve(arg_year: Option<String>, arg_quest: Option<String>, cmd: Cmd) {
                             Red.bold().paint(text)
                         };
                     println!("{year} Quest {quest} part {} in {text}, median over {iterations} iterations.", part + 1);
+                    duration += elapsed;
                 }
             }
         }
@@ -125,7 +126,7 @@ fn solve(arg_year: Option<String>, arg_quest: Option<String>, cmd: Cmd) {
     //println!("Solved: {solved}");
     match cmd {
         Cmd::Solve => {},
-        Cmd::Time => panic!("not implemented"), //println!("Duration: {} μs", duration.as_micros()),
+        Cmd::Time => println!("Duration: {} μs", duration.as_micros()),
         Cmd::Slowest => panic!("not implemented"),
         /*
             durations.sort_unstable_by_key(|p| p.0);
@@ -246,5 +247,6 @@ fn solutions() -> Vec<Solution> {
         solution!(year2026, quest08),
         solution!(year2026, quest09),
         solution!(year2026, quest10),
+        solution!(year2026, quest11),
     ]
 }
