@@ -40,4 +40,11 @@ impl UnionFind {
     pub fn count(&self, x: usize) -> usize {
         self.size[x]
     }
+
+    pub fn clear(&mut self) {
+        for (i, c) in self.parent.iter_mut().enumerate() {
+            *c = i;
+        }
+        self.size.fill(0);
+    }
 }
