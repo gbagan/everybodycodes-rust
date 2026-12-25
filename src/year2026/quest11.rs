@@ -1,3 +1,5 @@
+// sum of distances
+
 use crate::util::{iter::*, parallel::*, parser::*};
 use const_for::*;
 

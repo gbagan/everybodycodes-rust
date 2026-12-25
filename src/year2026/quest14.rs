@@ -8,7 +8,6 @@ type Edge = ((u8, u8), u32);
 
 const OUTER: u8 = 31; // last non printable character
 
-
 pub fn part1(input: &str) -> usize {
     let grid = Grid::parse(input);
     let width = grid.width();
@@ -46,7 +45,7 @@ pub fn part3(input: &str) -> u32 {
         .par_iter()
         .chunks(16)
         .map(|chunk| {
-            let mut edges2 = edges.clone(); // Vec::with_capacity(edges.len()); //edges.clone(); 
+            let mut edges2 = edges.clone();
             chunk.iter().map(|&(u, v)| {
                 reorder(edges.iter().copied().rev(), &mut edges2, u, v);
                 kruskal(&edges2)

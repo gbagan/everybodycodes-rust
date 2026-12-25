@@ -32,7 +32,7 @@ pub fn part1(input: &str) -> u32 {
     foreach_permutation(&mut indices, |perm| {
         let travel = matrix[perm[0]] + matrix[len + perm[perm.len()-1]]
             + perm.array_windows().map(|&[i, j]| matrix[len * i + j]).sum::<u32>();
-        println!("{travel} {} {}",  matrix[perm[0]],  matrix[len + perm[perm.len()-1]]);
+        //println!("{travel} {} {}",  matrix[perm[0]],  matrix[len + perm[perm.len()-1]]);
         best = best.min(travel);
     });
 

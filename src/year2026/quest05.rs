@@ -19,14 +19,23 @@ pub fn solve<const PART: u32>(input: &str) -> usize {
     let mut grid = Grid::parse_with_padding(input, b'.');
     let width = grid.width();
     let height = grid.height();
-    let d_indices = [usize::MAX, 1, 0-width, width, 0-width-1, 1-width, width-1, width+1];
+    let d_indices = [
+        1,
+        width,
+        width-1,
+        width+1,
+        0usize.wrapping_sub(1),
+        0usize.wrapping_sub(width),
+        0usize.wrapping_sub(width+1),
+        1usize.wrapping_sub(width),
+    ];
 
     let mut degree = Grid::new(width, height, FLAG);
     for y in 1..height - 1 {
         for x in 1..width - 1 {
             let index = y * width + x;
             for delta in  d_indices {
-                degree[index] += (grid[index+delta] == b'1') as u8;
+                degree[index] += (grid[index.wrapping_add(delta)] == b'1') as u8;
             }
         }
     }
@@ -39,26 +48,38 @@ pub fn solve<const PART: u32>(input: &str) -> usize {
 
     degree.vec.fill(FLAG);
     let sand_cells: Vec<_> = (0..grid.len())
-        .filter(|&cell| grid[cell] == b'#' && d_indices.iter().any(|&d| grid[cell+d] != b'#'))
+        .filter(|&cell| grid[cell] == b'#' && d_indices.iter().any(|&d| grid[cell.wrapping_add(d)] != b'#'))
         .collect();
     let n = propagate::<b'=', b'=', 5, INFINITY>(&mut grid, &mut degree, &sand_cells);
     if PART == 2 {
         return n;
     }
     
-    
-    let ranges = [(0-2*width-1, 0-2*width+2), (0-width-2, 0-width+3), (usize::MAX-1, 3), (width-2, width+3), (2*width-1, 2*width+2)];
+    let ranges = [
+        (0usize.wrapping_sub(2*width+1), 0usize.wrapping_sub(2*width-2)),
+        (0usize.wrapping_sub(width+2), 0usize.wrapping_sub(width-3)),
+        (0usize.wrapping_sub(1), 3),
+        (width-2, width+3),
+        (2*width-1, 2*width+2)
+    ];
     let mut init_trees = Vec::new();
     for y in 3..height-3 {
         for x in 3..width-3 {
             let index = y * width + x;
-            if ranges.iter().all(|&(start, end)| grid.vec[index+start..index+end].iter().all(|&c| c == b'#')) {
+            if ranges.iter().all(|&(start, end)|
+                grid.vec[index.wrapping_add(start)..index.wrapping_add(end)].iter().all(|&c| c == b'#')
+            ) {
                 init_trees.push(index);
             }
         }
     }
     for (i, c) in degree.values_mut().enumerate() {
-        *c = if grid[i] == b'#' && d_indices.iter().all(|d| grid[i+d] != b'=') { FLAG } else { 0 };
+        *c =
+            if grid[i] == b'#' && d_indices.iter().all(|&d| grid[i.wrapping_add(d)] != b'=') {
+                FLAG
+            } else {
+                0
+            };
     }
 
     propagate::<b'@', b'@', 4, 2>(&mut grid, &mut degree, &init_trees)
@@ -66,7 +87,16 @@ pub fn solve<const PART: u32>(input: &str) -> usize {
 
 fn propagate<const NEW_CELL: u8, const COUNTED_CELL: u8, const THRESHOLD: u8, const STEPS: u32>(grid: &mut Grid<u8>, degree: &mut Grid<u8>, seeds: &[usize]) -> usize {
     let width = grid.width();
-    let d_indices = [usize::MAX, 1, 0-width, width, 0-width-1, 1-width, width-1, width+1];
+        let d_indices = [
+            1,
+            width,
+            width-1,
+            width+1,
+            0usize.wrapping_sub(1),
+            0usize.wrapping_sub(width),
+            0usize.wrapping_sub(width+1),
+            1usize.wrapping_sub(width),
+        ];
    
     let mut new_cells: Vec<_> = Vec::with_capacity(width * grid.height());
     new_cells.extend(seeds.iter().map(|&seed| (seed, 0)));
@@ -86,7 +116,7 @@ fn propagate<const NEW_CELL: u8, const COUNTED_CELL: u8, const THRESHOLD: u8, co
             let c = (grid[cell] != COUNTED_CELL) as u8;
             grid[cell] = NEW_CELL;
             for &delta in &d_indices {
-                let nbor = cell + delta;
+                let nbor = cell.wrapping_add(delta);
                 degree[nbor] += c;
                 if degree[nbor] >= FLAG + THRESHOLD {
                     degree[nbor] &= !FLAG;

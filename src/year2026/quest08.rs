@@ -15,8 +15,8 @@ pub fn part2(input: &str) -> u32 {
     + count_energy(&grid, width-1, top_right_starts(width as i32, height as i32))
     + count_energy(&grid, 2, left_starts(width as i32, height as i32))
     + count_energy(&grid, 0usize.wrapping_sub(2), right_starts(width as i32, height as i32))
-    + count_energy(&grid, 0-width+1, bottom_left_starts(width as i32, height as i32))
-    + count_energy(&grid, 0-width-1, bottom_right_starts(width as i32, height as i32))
+    + count_energy(&grid, 0usize.wrapping_sub(width-1), bottom_left_starts(width as i32, height as i32))
+    + count_energy(&grid, 0usize.wrapping_sub(width-1), bottom_right_starts(width as i32, height as i32))
 }
 
 
@@ -50,8 +50,6 @@ pub fn part3(input: &str) -> u32 {
     counter
 }
 
-// 899147
-
 fn count_energy<I>(grid: &Grid<u8>, step: usize, it: I) -> u32 where I: Iterator<Item=(i32, i32, i32)> {
     let mut counter = 0;
 
@@ -69,10 +67,10 @@ fn count_energy<I>(grid: &Grid<u8>, step: usize, it: I) -> u32 where I: Iterator
 }
 
 #[inline(always)]
-fn count_energy_and_update(grid: &mut Grid<u8>, new_warriors: &mut u32, step: usize, it: &[(i32, i32, i32)]) -> u32 {
+fn count_energy_and_update(grid: &mut Grid<u8>, new_warriors: &mut u32, step: usize, slice: &[(i32, i32, i32)]) -> u32 {
     let mut counter = 0;
 
-    for &(x, y, steps) in it {
+    for &(x, y, steps) in slice {
         let mut index = x as usize + y as usize * grid.width();
         let mut shadow = b'0';
         for _ in 0..steps {
@@ -85,7 +83,7 @@ fn count_energy_and_update(grid: &mut Grid<u8>, new_warriors: &mut u32, step: us
                 *ent += 1;
                 if *ent > b'9' {
                     *new_warriors += 1;
-                    *ent = b'0' - 2;
+                    *ent = const { b'0' - 2 };
                 }
             }
             shadow = next_shadow;

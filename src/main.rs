@@ -53,7 +53,7 @@ fn main() {
         Some("solve") => solve(arg_year, arg_day, Cmd::Solve),
         Some("time") => solve(arg_year, arg_day, Cmd::Time),
         Some("slowest") => solve(arg_year, arg_day, Cmd::Slowest),
-        //Some("markdown") => markdown(arg_year.unwrap()),
+        Some("markdown") => markdown(arg_year.unwrap()),
         Some("download") => download(&arg_year, &arg_day),
         _ => println!("Invalid command."),
     }
@@ -234,6 +234,55 @@ fn download(arg_year: &Option<String>, arg_quest: &Option<String>) {
        
     }
 }
+
+fn markdown(arg_year: String) {
+    let solutions = solutions();
+
+    let mut duration = Duration::ZERO;
+
+    println!("| Quest  | Source | Part 1 | Part 2 | Part 3 |");
+    println!("|:--------:|:--------:|:------:|:--------:|:-----:|");
+
+    for Solution { year, quest, func1, func2, func3 } in &solutions {
+        if arg_year.as_str() != year {
+            continue
+        }
+        
+        let times: Vec<_> = [func1, func2, func3].iter().enumerate().map(|(i, func)| {
+            let path = Path::new("inputs").join(year).join(format!("{}_{}", quest, i+1));
+            let Ok(data) = read_to_string(&path) else { return "0".to_string() };
+            let (_, elapsed) = func(&data);
+            let microseconds = elapsed.as_micros();
+            let mut elapsed_vec = Vec::new();
+            let iterations = if microseconds < 10000 {1000} else {20};
+            for _ in 0..iterations {
+                let data = data.clone();
+                elapsed_vec.push(func(&data).1);
+            }
+            let elapsed = *elapsed_vec.select_nth_unstable(iterations/2-1).1;
+
+            duration += elapsed;
+            let microseconds = elapsed.as_micros();
+            let nanoseconds = elapsed.as_nanos();
+
+            if microseconds <= 5 {
+                format!("{nanoseconds} ns")
+            } else {
+                format!("{microseconds} μs")
+            }
+        }).collect();
+
+        let time1 = &times[0];
+        let time2 = &times[1];
+        let time3 = &times[2];
+
+        let quest2 = quest.trim_start_matches("0");
+        println!("| [{quest2}](https://everybody.codes/event/{year}/quests/{quest2}) | [source](https://github.com/gbagan/everybodycodes-rust/blob/master/src/year{year}/quest{quest}.rs) | {time1} | {time2} | {time3} |");
+        
+    }
+    // println!(" | Total |     | {} μs | | | |", duration.as_micros());
+}
+
 
 fn solutions() -> Vec<Solution> {
     vec![
