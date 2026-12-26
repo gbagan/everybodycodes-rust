@@ -1,7 +1,6 @@
 // vertex cover, maximum matching, Hopcroft-Karp algorithm
 
 use std::collections::VecDeque;
-
 use crate::util::grid::*;
 
 pub fn part1(input: &str) -> usize {
@@ -13,11 +12,11 @@ pub fn part1(input: &str) -> usize {
         if grid[i] == b'.' {
             continue;
         }
-        let w = grid.vec[i..].iter().position(|&tile| tile == b'.').unwrap();
+        let w = grid[i..].iter().position(|&tile| tile == b'.').unwrap();
         let h = (0..).position(|j| grid[i+width*j] == b'.').unwrap();
         total += w.min(h);
         for y in 0..h {
-            grid.vec[i+width*y..i+width*y+w].fill(b'.');
+            grid[i+width*y..i+width*y+w].fill(b'.');
         }
     }
 
@@ -91,7 +90,7 @@ impl BipartiteGraph {
 
     fn add_edge(&mut self, u: usize, v: usize) {
         self.nbors[u].push(v);
-        //self.nbors[v+self.n].push(u);
+        //self.nbors[v].push(u);
     }
 
     fn hopcroft_karp(&self) -> usize {

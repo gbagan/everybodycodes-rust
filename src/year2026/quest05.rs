@@ -67,7 +67,7 @@ pub fn solve<const PART: u32>(input: &str) -> usize {
         for x in 3..width-3 {
             let index = y * width + x;
             if ranges.iter().all(|&(start, end)|
-                grid.vec[index.wrapping_add(start)..index.wrapping_add(end)].iter().all(|&c| c == b'#')
+                grid[index.wrapping_add(start)..index.wrapping_add(end)].iter().all(|&c| c == b'#')
             ) {
                 init_trees.push(index);
             }

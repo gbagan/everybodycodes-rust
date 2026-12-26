@@ -1,5 +1,6 @@
 use crate::util::coord::Coord;
 use std::ops::{Index, IndexMut};
+use core::ops::{Range, RangeFrom};
 
 #[derive(Clone, PartialEq, Eq, Hash)]
 pub struct Grid<T> {
@@ -93,6 +94,11 @@ impl<T: Copy> Grid<T> {
         (0..height).flat_map(move |y| (0..width).map(move |x| (x, y)))
     }
 
+    pub fn offsets(&self) -> [usize; 4] {
+        let width = self.width();
+        [1, width, usize::MAX, 0usize.wrapping_sub(width)]
+    }
+
     #[inline]
     pub fn values(&self) ->  impl Iterator<Item = T> {
         self.vec.iter().copied()
@@ -117,7 +123,6 @@ impl<T> Index<usize> for Grid<T> {
         &self.vec[index]
     }
 }
-
 
 impl<T> Index<Coord<i32>> for Grid<T> {
     type Output = T;
@@ -224,6 +229,42 @@ impl<T> IndexMut<(usize, usize)> for Grid<T> {
         &mut self.vec[self.width * p.1 + p.0]
     }
 }
+
+
+impl<T> Index<Range<usize>> for Grid<T> {
+    type Output = [T];
+
+    #[inline]
+    fn index(&self, r: Range<usize>) -> &Self::Output {
+        &self.vec[r]
+    }
+}
+
+impl<T> IndexMut<Range<usize>> for Grid<T> {
+    #[inline]
+    fn index_mut(&mut self, r: Range<usize>) -> &mut [T] {
+        &mut self.vec[r]
+    }
+}
+
+impl<T> Index<RangeFrom<usize>> for Grid<T> {
+    type Output = [T];
+
+    #[inline]
+    fn index(&self, r: RangeFrom<usize>) -> &Self::Output {
+        &self.vec[r]
+    }
+}
+
+impl<T> IndexMut<RangeFrom<usize>> for Grid<T> {
+    #[inline]
+    fn index_mut(&mut self, r: RangeFrom<usize>) -> &mut [T] {
+        &mut self.vec[r]
+    }
+}
+
+
+
 
 impl Grid<u8> {
     pub fn parse(input: &str) -> Self {
