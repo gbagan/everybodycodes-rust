@@ -1,7 +1,7 @@
 use crate::util::math::*;
-use std::ops::{Add, Sub, Mul, Div};
+use std::{cmp::Ordering, ops::{Add, Div, Mul, Sub}};
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy)]
 pub struct Frac {
     num: i64,
     den: i64,
@@ -68,5 +68,25 @@ impl Div for Frac {
             self.num * other.den,
             self.den * other.num,
         )
+    }
+}
+
+impl PartialEq for Frac {
+    fn eq(&self, other: &Self) -> bool {
+        self.num * other.den == other.num * self.den
+    }
+}
+
+impl Eq for Frac {}
+
+impl PartialOrd for Frac {
+    fn partial_cmp(&self, other: &Self) -> Option<Ordering> {
+        Some(self.cmp(other))
+    }
+}
+
+impl Ord for Frac {
+    fn cmp(&self, other: &Self) -> Ordering {
+        (self.num * other.den).cmp(&(other.num * self.den))
     }
 }
