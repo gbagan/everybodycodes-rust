@@ -17,7 +17,6 @@ fn solve(input: &str, copies: usize) -> (u32, usize) {
         shelf.extend(input.bytes());
     }
     let mut output = Vec::with_capacity(shelf.len());
-    
     let mut iterations = 0;
     let mut flips = 0;
 

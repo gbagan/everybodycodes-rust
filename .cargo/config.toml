@@ -1,6 +1,9 @@
+[target.x86_64-unknown-linux-gnu]
+rustflags = "-C target-cpu=native"
+
 [alias]
 download = "run --release -- download"
 solve = "run --release -- solve"
 markdown = "run --release -- markdown"
 time = "run --release -- time"
-slowest = "run --release -- slowest"
+slowest = "run --release -- slowest" 

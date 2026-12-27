@@ -41,7 +41,7 @@ pub fn part3(input: &str) -> u64 {
 
 pub fn solve(input: &str, v: u64) -> u64 {
     let grid = Grid::parse(input);
-    let Compacted { graph, tile_index: _, nb_tiles } = build_compacted(&grid);
+    let Compacted { graph, tile_index: _, nb_tiles: _ } = build_compacted(&grid);
     let len = graph.len();
 
     let vertices: Vec<_> = (2..graph.len()).collect();
