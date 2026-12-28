@@ -273,7 +273,7 @@ fn markdown(arg_year: String) {
             if microseconds <= 5 {
                 format!("{nanoseconds} ns")
             } else if milliseconds >= 3 {
-                format!("** {milliseconds} ms **")
+                format!("**{milliseconds} ms**")
             } else {
                 format!("{microseconds} μs")
             }
