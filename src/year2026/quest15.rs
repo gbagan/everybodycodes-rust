@@ -25,7 +25,7 @@ pub fn part1(input: &str) -> u32 {
     let grid = Grid::parse(input);
     let compacted = build_compacted(&grid);
 
-    let mut best = u32::MAX;    
+    let mut best = u32::MAX; 
     let missing_tiles = ((1 << compacted.nb_tiles) - 1) & !(1 << START);
     min_path(&compacted, START, missing_tiles, 0, &mut best);
     best
@@ -48,7 +48,9 @@ pub fn solve(input: &str, v: u64) -> u64 {
     let result = minimum_mean_cycle(&graph, &vertices);
 
     let cycle_len = result.vertices.len() as u64;
-    let remaining = (nb_tiles as u64).next_multiple_of(cycle_len) + v % cycle_len;
+    //println!("{} {} {}", cycle_len, result.mean.num(), result.mean.denom());
+    //assert!((result.mean.num() * cycle_len as i64) % result.mean.denom() == 0);
+    let remaining = (3 * nb_tiles as u64).next_multiple_of(cycle_len) + v % cycle_len;
     // let remaining = 2 * cycle_len + v % cycle_len; 
     let skipped_len = v - remaining;
     let skipped_weight = skipped_len * result.mean.num() as u64 / result.mean.denom() as u64;

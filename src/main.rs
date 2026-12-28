@@ -268,9 +268,12 @@ fn markdown(arg_year: String) {
             duration += elapsed;
             let microseconds = elapsed.as_micros();
             let nanoseconds = elapsed.as_nanos();
+            let milliseconds = elapsed.as_millis();
 
             if microseconds <= 5 {
                 format!("{nanoseconds} ns")
+            } else if milliseconds >= 3 {
+                format!("** {milliseconds} ms **")
             } else {
                 format!("{microseconds} μs")
             }
