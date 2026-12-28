@@ -1,4 +1,4 @@
 target
 Cargo.lock
-inputs/*
-!inputs/.keep
+input/*
+!input/.keep
