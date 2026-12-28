@@ -327,10 +327,11 @@ fn test_file(year: &String, quest: &String, funcs: [&fn(&String) -> (String, Dur
     };
 
     for (i, part) in ["1", "2", "3"].into_iter().enumerate() {
+        let mut errors = Vec::new();
         for j in 1..=100 {
             let mut input = Vec::new();
-            let name = &format!("input/{part}/{j}");
-            let mut entry = archive.by_name(name)
+            let name = format!("input/{part}/{j}");
+            let mut entry = archive.by_name(&name)
                 .map_err(|_| format!("Cannot read {name} from zip file"))?;
             entry.read_to_end(&mut input).unwrap();
             let input = String::from_utf8(input)
@@ -338,9 +339,13 @@ fn test_file(year: &String, quest: &String, funcs: [&fn(&String) -> (String, Dur
             let expected = &results[i][j-1];
             let actual = &funcs[i](&input).0;
             if actual != expected {
-                return Err(format!("Part {part} input {j} test {j}: expected {expected} actual {actual}"));
+                errors.push((j, actual.clone(), expected));
             }
         }
+        if let Some((i, actual, expected)) = errors.first() {
+            return Err(format!("Part {part}: {}/100 tests passed. Input {i}: expected {expected} actual {actual}", 100 - errors.len()));
+        }
+
     }
 
     Ok(())

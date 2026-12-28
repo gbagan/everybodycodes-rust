@@ -101,27 +101,29 @@ impl Arena {
 
     fn step(&mut self) {
         let width = self.grid.width();
-        let d_indices = [0usize.wrapping_sub(width), 1, width, 0usize.wrapping_sub(1)];        
-        for g in &mut self.ghosts {
-            let d = d_indices[g.direction as usize];
-            if self.grid[g.position + d] == b'#' {
-                g.turn_right();
-                g.collisions += 1;
+        let offsets = [0usize.wrapping_sub(width), 1, width, 0usize.wrapping_sub(1)];        
+        for ghost in &mut self.ghosts {
+            let offset = offsets[ghost.direction as usize];
+            if self.grid[ghost.position.wrapping_add(offset)] == b'#' {
+                ghost.turn_right();
+                ghost.collisions += 1;
             } else {
-                g.position += d;
+                ghost.position = ghost.position.wrapping_add(offset);
             }
-            self.grid[g.position] += 1;
-        }
-
-        for g in &mut self.ghosts {
-            if self.grid[g.position] > b'.' + 1 {
-                g.collisions += 1;
-                g.face_opposite()
+            if ghost.collisions < self.max_collisions {
+                self.grid[ghost.position] += 1;
             }
         }
 
-        for g in &self.ghosts {
-            self.grid[g.position] = b'.';
+        for ghost in &mut self.ghosts {
+            if self.grid[ghost.position] > b'.' + 1 {
+                ghost.collisions += 1;
+                ghost.face_opposite();
+            }
+        }
+
+        for ghost in &self.ghosts {
+            self.grid[ghost.position] = b'.';
         }
 
         let mut i = 0;
