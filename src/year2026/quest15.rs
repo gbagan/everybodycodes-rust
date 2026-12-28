@@ -41,15 +41,15 @@ pub fn part3(input: &str) -> u64 {
 
 pub fn solve(input: &str, v: u64) -> u64 {
     let grid = Grid::parse(input);
-    let Compacted { graph, tile_index: _, nb_tiles: _ } = build_compacted(&grid);
+    let Compacted { graph, tile_index: _, nb_tiles } = build_compacted(&grid);
     let len = graph.len();
 
     let vertices: Vec<_> = (2..graph.len()).collect();
     let result = minimum_mean_cycle(&graph, &vertices);
 
     let cycle_len = result.vertices.len() as u64;
-    //let remaining = (nb_tiles as u64).next_multiple_of(cycle_len) + v % cycle_len;
-    let remaining = cycle_len + v % cycle_len; 
+    let remaining = (nb_tiles as u64).next_multiple_of(cycle_len) + v % cycle_len;
+    // let remaining = 2 * cycle_len + v % cycle_len; 
     let skipped_len = v - remaining;
     let skipped_weight = skipped_len * result.mean.num() as u64 / result.mean.denom() as u64;
 

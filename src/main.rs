@@ -1,6 +1,7 @@
 use std::path::Path;
 use std::env::args;
-use std::fs::read_to_string;
+use std::fs::{File, read_to_string};
+use std::io::Read;
 use std::time::{Duration, Instant};
 use ansi_term::Color::{Red, Yellow, Green};
 use serde_json::Value;
@@ -9,6 +10,7 @@ use cbc::Decryptor;
 use cbc::cipher::block_padding::Pkcs7;
 use cbc::cipher::{BlockModeDecrypt, KeyIvInit};
 use aoc::*;
+use zip::ZipArchive;
 
 struct Solution {
     year: String,
@@ -55,7 +57,9 @@ fn main() {
         Some("slowest") => solve(arg_year, arg_day, Cmd::Slowest),
         Some("markdown") => markdown(arg_year.unwrap()),
         Some("download") => download(&arg_year, &arg_day),
+        Some("test100") => test100(&arg_year, &arg_day),
         _ => println!("Invalid command."),
+    
     }
 }
 
@@ -68,7 +72,7 @@ fn solve(arg_year: Option<String>, arg_quest: Option<String>, cmd: Cmd) {
 
     //let mut durations = Vec::new();
 
-    let mut solved = 0;
+    //let mut solved = 0;
     let mut duration = Duration::ZERO;
 
     for Solution { year, quest, func1, func2, func3 } in &solutions {
@@ -77,9 +81,9 @@ fn solve(arg_year: Option<String>, arg_quest: Option<String>, cmd: Cmd) {
             continue
         }
         
-        let path1 = Path::new("inputs").join(year).join(format!("{quest}_1"));
-        let path2 = Path::new("inputs").join(year).join(format!("{quest}_2"));
-        let path3 = Path::new("inputs").join(year).join(format!("{quest}_3"));
+        let path1 = Path::new("input").join(year).join(format!("{quest}_1"));
+        let path2 = Path::new("input").join(year).join(format!("{quest}_2"));
+        let path3 = Path::new("input").join(year).join(format!("{quest}_3"));
 
         let paths = [path1, path2, path3];
         let funcs = [func1, func2, func3];
@@ -224,7 +228,7 @@ fn download(arg_year: &Option<String>, arg_quest: &Option<String>) {
         println!("Downloading year {year} quest {quest2}");
 
         for part in [1, 2, 3] {
-            let path = Path::new("inputs").join(&year).join(&format!("{}_{}", quest, part));
+            let path = Path::new("input").join(&year).join(&format!("{}_{}", quest, part));
             if let Err(e) = download_to(&session, &year, &quest2, part, &path) {
                 println!("{e}");
                 return;
@@ -249,7 +253,7 @@ fn markdown(arg_year: String) {
         }
         
         let times: Vec<_> = [func1, func2, func3].iter().enumerate().map(|(i, func)| {
-            let path = Path::new("inputs").join(year).join(format!("{}_{}", quest, i+1));
+            let path = Path::new("input").join(year).join(format!("{}_{}", quest, i+1));
             let Ok(data) = read_to_string(&path) else { return "0".to_string() };
             let (_, elapsed) = func(&data);
             let microseconds = elapsed.as_micros();
@@ -283,6 +287,66 @@ fn markdown(arg_year: String) {
     // println!(" | Total |     | {} μs | | | |", duration.as_micros());
 }
 
+fn test100(arg_year: &Option<String>, arg_quest: &Option<String>) {
+    let solutions = solutions();
+    for Solution { year, quest, func1, func2, func3 } in &solutions {
+        if arg_year.as_ref().map(|x| x != year).unwrap_or(false)
+            || arg_quest.as_ref().map(|x| x != quest).unwrap_or(false) {
+            continue
+        }
+        if let Err(s) = test_file(year, quest, [func1, func2, func3]) {
+            println!("{year} quest {quest}: {s}");
+        } else {
+            println!("{year} quest {quest}: {}", Green.paint("Success"));
+        }
+    }
+}
+
+fn test_file(year: &String, quest: &String, funcs: [&fn(&String) -> (String, Duration); 3]) -> Result<(), String> {
+    let path = &Path::new("input").join(year).join(format!("{quest}.zip"));
+    let file = File::open(path).map_err(|_| format!("Cannot open {}", path.display()))?;
+    let mut archive = ZipArchive::new(file).map_err(|_| format!("Cannot unzip {}", path.display()))?;
+    let results = {
+        let mut json_data = Vec::new();
+        let mut entry = archive.by_name("answers.json").map_err(|_| "Cannot read answer.json from zip file")?;
+        entry.read_to_end(&mut json_data).unwrap();
+        let json: Value = serde_json::from_slice(&json_data).map_err(|_| "Invalid JSON")?;
+        let mut results = [Vec::new(), Vec::new(), Vec::new()];
+        for (i, part) in ["p1", "p2", "p3"].into_iter().enumerate() {
+            let Some(Value::Object(obj)) = json.get(part) else {
+                return Err(format!("Invalid JSON file: missing object {part}"));
+            };
+            for j in 1..=100 {
+                let Some(Value::String(result)) =  obj.get(&j.to_string()) else {
+                    return Err(format!("Invalid JSON file: missing object {part}.{j}"));
+                };
+                results[i].push(result.clone());
+            }
+        }
+        results
+    };
+
+    for (i, part) in ["1", "2", "3"].into_iter().enumerate() {
+        for j in 1..=100 {
+            let mut input = Vec::new();
+            let name = &format!("input/{part}/{j}");
+            let mut entry = archive.by_name(name)
+                .map_err(|_| format!("Cannot read {name} from zip file"))?;
+            entry.read_to_end(&mut input).unwrap();
+            let input = String::from_utf8(input)
+                .map_err(|_| format!("{name} is not a valid UTF8 file"))?;
+            let expected = &results[i][j-1];
+            let actual = &funcs[i](&input).0;
+            if actual != expected {
+                return Err(format!("Part {part} input {j} test {j}: expected {expected} actual {actual}"));
+            }
+        }
+    }
+
+    Ok(())
+}
+
+
 
 fn solutions() -> Vec<Solution> {
     vec![
@@ -304,5 +368,7 @@ fn solutions() -> Vec<Solution> {
         solution!(year2026, quest16),
         solution!(year2026, quest17),
         solution!(year2026, quest18),
+        solution!(year2026, quest19),
+        solution!(year2026, quest20),
     ]
 }

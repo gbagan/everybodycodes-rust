@@ -69,8 +69,7 @@ fn is_there_smaller(p3: &Part3Input, score: u64, idx: usize, is_smaller: bool) -
         if p3.ceils[idx] < score2 {
             continue;
         }
-        let is_smaller2 = is_smaller || digit < p3.candidate[idx];
-        if is_there_smaller(p3, score2, idx - 1, is_smaller2) {
+        if is_there_smaller(p3, score2, idx - 1, is_smaller || digit < p3.candidate[idx]) {
             return true;
         }
     }
