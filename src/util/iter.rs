@@ -27,6 +27,18 @@ pub trait AOCIter: Iterator+Sized {
         true
     }
 
+    #[inline]
+    fn cartesian_product<I>(self, other: I) -> impl Iterator<Item = (Self::Item, I::Item)>
+        where
+        I: IntoIterator + Clone,
+        Self::Item: Copy,
+        I::Item: Copy,
+    {
+        self.into_iter().flat_map(move |a| {
+            other.clone().into_iter().map(move |b| (a, b))
+        })
+    }
+
     fn partial_sums(self) -> Vec<Self::Item>
     where 
         Self: Sized,
@@ -114,6 +126,27 @@ pub trait AOCIter: Iterator+Sized {
 }
 
 impl<I: Iterator> AOCIter for I {}
+
+pub trait UsizeIter: Iterator::<Item=usize>+Sized {
+    fn count_array<const N: usize>(self) -> [u32; N] {
+        let mut counts = [0; _];
+        for i in self {
+            counts[i] += 1;
+        }
+        counts
+    }
+
+    #[inline(always)]
+    fn count_vec(self, len: usize) -> Vec<u32> {
+        let mut counts = vec![0; len];
+        for i in self {
+            counts[i] += 1;
+        }
+        counts
+    }
+}
+
+impl<I: Iterator<Item=usize>> UsizeIter for I {}
 
 pub trait BoolIter: Iterator::<Item=bool>+Sized {
     #[inline]

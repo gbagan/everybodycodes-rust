@@ -1,6 +1,6 @@
 use const_for::*;
 
-use crate::util::foreach_permutation;
+use crate::util::{foreach_permutation, iter::*};
 
 const K: usize = 0;
 const C: usize = 1;
@@ -63,15 +63,12 @@ pub fn part2(input: &str) -> u64 {
 }
 
 pub fn part3(input: &str) -> u64 {
-    let mut counts = [0; 128];
-    for c in input.bytes() {
-        counts[c as usize] += 1;
-    }
+    let counts = input.bytes().map(|c| c as usize).count_array::<128>();
 
-    let ks = counts[b'K' as usize];
-    let cs = counts[b'C' as usize];
-    let ms = counts[b'M' as usize];
-    let ys = counts[b'Y' as usize];
+    let ks = counts[b'K' as usize] as u64;
+    let cs = counts[b'C' as usize] as u64;
+    let ms = counts[b'M' as usize] as u64;
+    let ys = counts[b'Y' as usize] as u64;
 
     let sum = cs + ms + ys;
     let avg = sum / 3;
@@ -89,24 +86,22 @@ fn build_pair_counts(input: &str) -> Vec<(usize, usize, u64)> {
     let mid = input.len() / 2;
     let grid1 = &input[..mid-1];
     let grid2 = &input[mid+1..];
-    let mut counts= [0; 32];
-    for (&c1, &c2) in grid1.iter().zip(grid2) {
-        if c1 == b'\n' {
-            continue;
-        }
-        counts[INDEX[c1 as usize] | INDEX[c2 as usize] << 2] += 1;
-    }
-
-    let mut pair_counts = Vec::new();
-    for i in 0..4 {
-        for j in 0..8 {
-            let o = counts[i | j << 2];
-            if o > 0 {
-                pair_counts.push((i, j, o));
+    let counts = grid1
+        .iter()
+        .zip(grid2)
+        .filter_map(|(&c1, &c2)| {
+            if c1 == b'\n' {
+                return None;
             }
-        }
-    }
-    pair_counts
+            Some(INDEX[c1 as usize] | INDEX[c2 as usize] << 2)
+        }).count_array::<32>();
+
+    (0..4)
+        .cartesian_product(0..8)
+        .filter_map(|(i, j)| {
+            let c = counts[i | j << 2];
+            (c > 0).then_some((i, j, c as u64))
+        }).collect()
 }
 
 fn score(pair_counts: &[(usize, usize, u64)], perm: &[usize]) -> u64 {    
