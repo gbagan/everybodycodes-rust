@@ -1,4 +1,4 @@
-use crate::util::grid::*;
+use crate::util::grid::*; 
 
 pub fn part1(input: &str) -> u32 {
     let grid = Grid::parse(input);
@@ -15,8 +15,8 @@ pub fn part2(input: &str) -> u32 {
     + count_energy(&grid, width-1, top_right_starts(width as i32, height as i32))
     + count_energy(&grid, 2, left_starts(width as i32, height as i32))
     + count_energy(&grid, 0usize.wrapping_sub(2), right_starts(width as i32, height as i32))
-    + count_energy(&grid, 0usize.wrapping_sub(width-1), bottom_left_starts(width as i32, height as i32))
-    + count_energy(&grid, 0usize.wrapping_sub(width-1), bottom_right_starts(width as i32, height as i32))
+    + count_energy(&grid, 1usize.wrapping_sub(width), bottom_left_starts(width as i32, height as i32))
+    + count_energy(&grid, 0usize.wrapping_sub(width+1), bottom_right_starts(width as i32, height as i32))
 }
 
 
@@ -34,7 +34,7 @@ pub fn part3(input: &str) -> u32 {
     let steps_and_starts = [
         (width+1, top_left_starts),
         (width-1, top_right_starts),
-        (0usize.wrapping_sub(1), right_starts),
+        (0usize.wrapping_sub(2), right_starts),
         (0usize.wrapping_sub(width+1), bottom_right_starts),
         (1usize.wrapping_sub(width), bottom_left_starts),
         (2, left_starts),
