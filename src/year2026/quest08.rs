@@ -69,9 +69,10 @@ fn count_energy<I>(grid: &Grid<u8>, step: usize, it: I) -> u32 where I: Iterator
 #[inline(always)]
 fn count_energy_and_update(grid: &mut Grid<u8>, new_warriors: &mut u32, step: usize, slice: &[(i32, i32, i32)]) -> u32 {
     let mut counter = 0;
+    let width = grid.width();
 
     for &(x, y, steps) in slice {
-        let mut index = x as usize + y as usize * grid.width();
+        let mut index = x as usize + y as usize * width;
         let mut shadow = b'0';
         for _ in 0..steps {
             let ent = &mut grid[index];
