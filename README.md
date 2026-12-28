@@ -1,3 +1,5 @@
+## 2026 ## 
+
 | Quest  | Source | Part 1 | Part 2 | Part 3 |
 |:--------:|:--------:|:------:|:--------:|:-----:|
 | [1](https://everybody.codes/event/2026/quests/1) | [source](https://github.com/gbagan/everybodycodes-rust/blob/master/src/year2026/quest01.rs) | 392 ns | 614 ns | 4012 ns |
