@@ -59,11 +59,11 @@ pub fn part3(input: &str) -> usize {
 
 
 // 100, 100, 99, 98, 98, 97  --->  (0, 100), (0, 100), (2, 99), (3, 98), (3, 98), (5, 97)
-fn enumerate_with_tie<A, I, F>(it: I, score_fn: F) -> impl Iterator<Item = (usize, A)> 
-    where
-        I: Iterator<Item = A>,
-        F: Fn(&A) -> usize,
-        A: Copy,
+fn enumerate_with_tie<A>(
+        it: impl Iterator<Item = A>,
+        score_fn: impl Fn(&A) -> usize
+    ) -> impl Iterator<Item = (usize, A)> 
+    where A: Copy,
 {
     let mut previous_score = usize::MAX;
     let mut previous_index = usize::MAX;

@@ -344,6 +344,7 @@ fn test_file(year: &String, quest: &String, funcs: [&fn(&String) -> (String, Dur
             let expected = &results[i][j-1];
             let actual = &funcs[i](&input).0;
             if actual != expected {
+                //println!("Input {j} actual {actual} expected {expected}");
                 errors.push((j, actual.clone(), expected));
             }
         }

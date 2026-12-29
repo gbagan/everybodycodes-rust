@@ -16,9 +16,9 @@
 | [12](https://everybody.codes/event/2026/quests/12) | [source](https://github.com/gbagan/everybodycodes-rust/blob/master/src/year2026/quest12.rs) | 10 μs | 688 μs | 840 μs |
 | [13](https://everybody.codes/event/2026/quests/13) | [source](https://github.com/gbagan/everybodycodes-rust/blob/master/src/year2026/quest13.rs) | 197 ns | 17 μs | 19 μs |
 | [14](https://everybody.codes/event/2026/quests/14) | [source](https://github.com/gbagan/everybodycodes-rust/blob/master/src/year2026/quest14.rs) | 377 ns | 22 μs | 🟠 1169 μs |
-| [15](https://everybody.codes/event/2026/quests/15) | [source](https://github.com/gbagan/everybodycodes-rust/blob/master/src/year2026/quest15.rs) | 69 μs | 764 μs | 🔴**89 ms** |
+| [15](https://everybody.codes/event/2026/quests/15) | [source](https://github.com/gbagan/everybodycodes-rust/blob/master/src/year2026/quest15.rs) | 69 μs | 423 μs | 259 μs |
 | [16](https://everybody.codes/event/2026/quests/16) | [source](https://github.com/gbagan/everybodycodes-rust/blob/master/src/year2026/quest16.rs) | 267 ns | 253 ns | 🔴**55 ms** |
 | [17](https://everybody.codes/event/2026/quests/17) | [source](https://github.com/gbagan/everybodycodes-rust/blob/master/src/year2026/quest17.rs) | 4793 ns | 9 μs | 9 μs |
 | [18](https://everybody.codes/event/2026/quests/18) | [source](https://github.com/gbagan/everybodycodes-rust/blob/master/src/year2026/quest18.rs) | 221 ns | 12 μs | 197 μs |
 | [19](https://everybody.codes/event/2026/quests/19) | [source](https://github.com/gbagan/everybodycodes-rust/blob/master/src/year2026/quest19.rs) | 802 ns | 28 μs | 23 μs |
-| [20](https://everybody.codes/event/2026/quests/20) | [source](https://github.com/gbagan/everybodycodes-rust/blob/master/src/year2026/quest20.rs) | 570 ns | 45 μs | 472 μs |
+| [20](https://everybody.codes/event/2026/quests/20) | [source](https://github.com/gbagan/everybodycodes-rust/blob/master/src/year2026/quest20.rs) | 570 ns | 42 μs | 406 μs |

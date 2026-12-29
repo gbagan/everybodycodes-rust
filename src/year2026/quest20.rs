@@ -1,4 +1,4 @@
-use crate::util::{iter::*, parallel::*};
+use crate::util::parallel::*;
 
 pub fn part1(input: &str) -> u32 {
     input.lines().map(|line| score(line, is_valid)).sum()
@@ -24,20 +24,20 @@ fn score(line: &str, filter: fn(eq: &[u8]) -> bool) -> u32 {
 }
 
 fn is_valid(equation: &[u8]) -> bool {
-    let (c1, op1, c2, _, c3, op2, c4) = equation.split(|&c| c == b' ').next_tuple().unwrap();
-    let c1 = from_base11(c1);
-    let c2 = from_base11(c2);
-    let c3 = from_base11(c3);
-    let c4 = from_base11(c4);
-    let res1 = if op1 == b"+" { c1 + c2 } else { c1 - c2 };
-    let res2 = if op2 == b"+" { c3 + c4 } else { c3 - c4 };
-    res1 == res2
-}
-
-fn from_base11(token: &[u8]) -> u32 {
-    token.iter().fold(0, |acc, &c|
-        11 * acc + if c == b'A' { 10 } else {  (c - b'0') as u32 }
-    )
+    let mut total = 0;
+    let mut number = 0;
+    let mut sign = 1;
+    for &c in equation {
+        match c {
+            b'0'..=b'9' => number = 11 * number + (c - b'0') as i32,
+            b'A' => number = 11 * number + 10,
+            b'+' => { total += sign * number; number = 0 },
+            b'-' => { total += sign * number; number = 0; sign = -sign },
+            b'=' => { total += sign * number; number = 0; sign = -1 },
+            _ => {},
+        }
+    }
+    total + sign * number == 0
 }
 
 fn to_base11(mut number: u32) -> String {
