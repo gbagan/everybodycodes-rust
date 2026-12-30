@@ -1,6 +1,8 @@
-use crate::util::grid::*;
+use either::Either;
 
-#[derive(Clone, Debug)]
+use crate::util::{graph::search::dijkstra_with_buckets_and_tabulate, grid::*};
+
+#[derive(Clone)]
 struct Tunnel {
     length: u64,
     sulphur: u64,
@@ -9,6 +11,20 @@ struct Tunnel {
     extremity2: u64,
     loop_e1: u64,
     loop_e2: u64,
+}
+
+impl Tunnel {
+    fn reverse(&self) -> Self {
+        Tunnel {
+            length: self.length,
+            sulphur: self.sulphur,
+            above: self.above,
+            extremity1: self.extremity2,
+            extremity2: self.extremity1,
+            loop_e1: self.loop_e2,
+            loop_e2: self.loop_e1,
+        }
+    }
 }
 
 pub fn part1(input: &str) -> u64 {
@@ -142,7 +158,6 @@ fn get_tunnels<const PART1: bool>(input: &str) -> (Vec<Tunnel>, u64) {
     (tunnels2, width as u64 - 1)
 }
 
-
 fn min_path(tunnels: &[Tunnel], end: u64, position: u64, mask: u64, dist: u64, best: &mut u64) {
     if dist + end - position >= *best {
         return;
@@ -161,10 +176,71 @@ fn min_path(tunnels: &[Tunnel], end: u64, position: u64, mask: u64, dist: u64, b
 }
 
 fn dijkstra(tunnels: &[Tunnel], end: u64, required_sulphur: u64, cycle: &[usize], exact: bool) -> u64 {
+    let tunnels: Vec<_> = tunnels.iter().flat_map(|t| [t.clone(), t.reverse()]).collect();
     let mut in_cycle = vec![false; tunnels.len()];
     for &u in cycle {
-        in_cycle[u] = true;
+        in_cycle[2*u] = true;
+        in_cycle[2*u+1] = true;
     }
+    let len = end + 1;
+    let in_cycle = &in_cycle;
+
+    let successors = |&(position, remaining, abv, through_cycle): &(u64, u64, bool, bool)| {
+        if remaining == 0 && through_cycle {
+            return Either::Left(std::iter::once(((end, 0, false, true), (end - position) as u16)))
+        }
+        Either::Right(
+            tunnels
+                .iter()
+                .enumerate()
+                .filter_map(move |(i, tunnel)| {
+                    let Tunnel { extremity1, extremity2, length, sulphur, above, loop_e1, .. } = *tunnel;       
+                    if exact && sulphur > remaining {
+                        return None;
+                    }
+                    let additional_cost = if position == extremity1 && abv == above { loop_e1 } else { 0 };
+                    let weight = (position.abs_diff(extremity1) + length + additional_cost) as u16;
+                    let next_remaining = remaining.saturating_sub(sulphur);
+                    let next_through_cycle = through_cycle || in_cycle[i];
+                    Some(((extremity2, next_remaining, above, next_through_cycle), weight))
+                })
+        )
+    };
+    
+    dijkstra_with_buckets_and_tabulate::<NB_BUCKETS, _, _, _>(
+        (4 * (required_sulphur + 1) * len) as usize,
+        |&(pos, remaining, above, through_cycle)| 
+            (4 * len * remaining + 4 * pos) as usize + 2 * above as usize + through_cycle as usize,
+        (0, required_sulphur, false, false),
+        |&(pos, ..)| pos == end,
+        successors
+    ).unwrap() as u64
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+/*
+fn dijkstra(tunnels: &[Tunnel], end: u64, required_sulphur: u64, cycle: &[usize], exact: bool) -> u64 {
+    let tunnels: Vec<_> = tunnels.iter().flat_map(|t| [t.clone(), t.reverse()]).collect();
+    
+    let mut in_cycle = vec![false; tunnels.len()];
+    for &u in cycle {
+        in_cycle[2*u] = true;
+        in_cycle[2*u+1] = true;
+    }
+
+
 
     let len = end + 1;
     let mut seen = vec![u16::MAX; (4 * (required_sulphur + 1) * len) as usize];
@@ -195,24 +271,22 @@ fn dijkstra(tunnels: &[Tunnel], end: u64, required_sulphur: u64, cycle: &[usize]
                 }
                 let next_remaining = remaining.saturating_sub(sulphur);
                 let next_through_cycle = through_cycle || in_cycle[i];
-                for (e1, e2, loop_cost) in [(extremity1, extremity2, loop_e1), (extremity2, extremity1, loop_e2)] {
-                    let additional_cost = if position == e1 && abv == above { loop_cost } else { 0 };
-                    let seen_dist = &mut seen[index_of(e2, next_remaining, above, next_through_cycle)];
-                    let next_dist = dist + position.abs_diff(e1) + length + additional_cost;
-                    if (next_dist as u16) < *seen_dist {
-                        *seen_dist = next_dist as u16;
-                        buckets[next_dist as usize % NB_BUCKETS].push((e2, next_dist, next_remaining, above, next_through_cycle));
-                    }
+                let additional_cost = if position == extremity1 && abv == above { loop_e1 } else { 0 };
+                let seen_dist = &mut seen[index_of(extremity2, next_remaining, above, next_through_cycle)];
+                let next_dist = dist + position.abs_diff(extremity1) + length + additional_cost;
+                if (next_dist as u16) < *seen_dist {
+                    *seen_dist = next_dist as u16;
+                    buckets[next_dist as usize % NB_BUCKETS].push((extremity2, next_dist, next_remaining, above, next_through_cycle));
                 }
             }
         }
     }
     unreachable!()
 }
-
+*/
 
 /* 
-#[derive(Clone, Debug)]
+#[derive(Clone)]
 struct Edge {
     from: usize,
     to: usize,
