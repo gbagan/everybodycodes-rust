@@ -81,9 +81,9 @@ fn solve(arg_year: Option<String>, arg_quest: Option<String>, cmd: Cmd) {
             continue
         }
         
-        let path1 = Path::new("input").join(year).join(format!("{quest}_1"));
-        let path2 = Path::new("input").join(year).join(format!("{quest}_2"));
-        let path3 = Path::new("input").join(year).join(format!("{quest}_3"));
+        let path1 = Path::new("input").join(year).join(quest).join("1");
+        let path2 = Path::new("input").join(year).join(quest).join("2");
+        let path3 = Path::new("input").join(year).join(quest).join("3");
 
         let paths = [path1, path2, path3];
         let funcs = [func1, func2, func3];
@@ -170,7 +170,7 @@ fn decode_hex(hex: &str) -> Result<Vec<u8>, String> {
         .collect()
 }
 
-pub fn download_notes(cookie: &str, event: &str, quest: &str, part: i32) -> Result<String, String> {
+pub fn download_notes(cookie: &str, event: &str, quest: &str, part: &str) -> Result<String, String> {
     let url = "https://api.everybody.codes/user/me";
     let seed = request(&cookie, url, "seed")
         .map_err(|e| format!("{e}. The session cookie is probably expired or invalid, log in again and update ~/everybodycodes.session"))?;
@@ -196,7 +196,7 @@ pub fn download_notes(cookie: &str, event: &str, quest: &str, part: i32) -> Resu
     String::from_utf8(decrypted).map_err(|e| format!("Decrypted notes are not valid UTF-8: {e}"))
 }
 
-pub fn download_to(cookie: &str, year: &str, quest: &str, part: i32, path: &Path) -> Result<String, String> {
+pub fn download_to(cookie: &str, year: &str, quest: &str, part: &str, path: &Path) -> Result<String, String> {
     let notes = download_notes(cookie, year, quest, part)?;
     if let Some(parent) = path.parent() {
         std::fs::create_dir_all(parent).map_err(|e| format!("Unable to create \"{}\": {e}", parent.display()))?;
@@ -227,8 +227,8 @@ fn download(arg_year: &Option<String>, arg_quest: &Option<String>) {
 
         println!("Downloading year {year} quest {quest2}");
 
-        for part in [1, 2, 3] {
-            let path = Path::new("input").join(&year).join(&format!("{}_{}", quest, part));
+        for part in ["1", "2", "3"] {
+            let path = Path::new("input").join(&year).join(&quest).join(part);
             if let Err(e) = download_to(&session, &year, &quest2, part, &path) {
                 println!("{e}");
                 return;
@@ -252,8 +252,8 @@ fn markdown(arg_year: String) {
             continue
         }
         
-        let times: Vec<_> = [func1, func2, func3].iter().enumerate().map(|(i, func)| {
-            let path = Path::new("input").join(year).join(format!("{}_{}", quest, i+1));
+        let times: Vec<_> = ["1", "2", "3"].into_iter().zip([func1, func2, func3]).map(|(part, func)| {
+            let path = Path::new("input").join(year).join(quest).join(part);
             let Ok(data) = read_to_string(&path) else { return "0".to_string() };
             let (_, elapsed) = func(&data);
             let microseconds = elapsed.as_micros();
@@ -361,6 +361,9 @@ fn test_file(year: &String, quest: &String, funcs: [&fn(&String) -> (String, Dur
 
 fn solutions() -> Vec<Solution> {
     vec![
+        solution!(year2024, quest01),
+        solution!(year2024, quest02),
+
         solution!(year2026, quest01),
         solution!(year2026, quest02),
         solution!(year2026, quest03),

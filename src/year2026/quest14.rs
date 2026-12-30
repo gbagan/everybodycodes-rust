@@ -47,7 +47,7 @@ pub fn part3(input: &str) -> u32 {
         .map(|chunk| {
             let mut edges2 = edges.clone();
             chunk.iter().map(|&(u, v)| {
-                reorder(edges.iter().copied().rev(), &mut edges2, u, v);
+                reorder(&edges, &mut edges2, u, v);
                 kruskal(&edges2)
             }).min().unwrap()
         }).min(u32::MAX)
@@ -86,9 +86,9 @@ fn build_edges(input: &str) -> ([bool; 128 - OUTER as usize], Vec<Edge>) {
 fn kruskal(edges: &[Edge]) -> u32 {
     let mut total = 0;
     let mut uf = UnionFind::new(128 - OUTER as usize);
-    for ((u, v), weight) in edges {
-        if uf.union(*u as usize, *v as usize) {
-            total += *weight;
+    for &((u, v), weight) in edges {
+        if uf.union(u as usize, v as usize) {
+            total += weight;
         }
     }
 
@@ -96,15 +96,15 @@ fn kruskal(edges: &[Edge]) -> u32 {
 }
 
 #[inline]
-fn reorder<I>(it: I, arr: &mut [Edge], u: u8, v: u8) where I: Iterator<Item=Edge> {
+fn reorder(input: &[Edge], output: &mut [Edge], u: u8, v: u8) {
     let mut start = 0;
-    let mut end = arr.len() - 1;
-    for ((uu, vv), w) in it {
+    let mut end = output.len() - 1;
+    for &((uu, vv), w) in input.iter().rev() {
         if u == uu || v == uu || u == vv || v == vv {
-            arr[start] = ((uu, vv), 0);
+            output[start] = ((uu, vv), 0);
             start += 1;
         } else {
-            arr[end] = ((uu, vv), w);
+            output[end] = ((uu, vv), w);
             end -= 1;
         }
     }
