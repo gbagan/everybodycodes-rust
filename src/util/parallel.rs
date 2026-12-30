@@ -346,7 +346,7 @@ where
     type Item = I::Item;
     
     fn get(&self, index: usize) -> Option<Self::Item> {
-        self.base.get(index).and_then(|x|if (self.f)(&x) {Some(x)} else {None})
+        self.base.get(index).filter(|x|(self.f)(x))
     }
 
     fn start(&self) -> usize {

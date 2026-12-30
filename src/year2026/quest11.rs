@@ -27,7 +27,7 @@ pub fn part2(input: &str) -> u32 {
             }
         )
         .min(u32::MAX);
-    let d = cycle_strain(n as u32, 3 as u32);
+    let d = cycle_strain(n as u32, 3);
     d - best
 }
 
@@ -49,7 +49,7 @@ pub fn part3(input: &str) -> u32 {
                 .unwrap()
         })
         .min(u32::MAX);
-    let d = cycle_strain(graph.order() as u32, 3 as u32);
+    let d = cycle_strain(graph.order() as u32, 3);
     d - best
 }
 

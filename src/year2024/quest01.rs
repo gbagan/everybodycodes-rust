@@ -25,5 +25,5 @@ fn potions2(foes: &[u8]) -> u32 {
 }
 
 fn solve<const N: usize>(input: &str) -> u32 {
-    input.as_bytes().as_chunks::<N>().0.into_iter().map(|p| potions2(p)).sum()
+    input.as_bytes().as_chunks::<N>().0.iter().map(|p| potions2(p)).sum()
 }

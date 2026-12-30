@@ -99,6 +99,16 @@ impl<T: Copy> Grid<T> {
         [1, width, usize::MAX, 0usize.wrapping_sub(width)]
     }
 
+
+    pub fn offsets8(&self) -> [usize; 8] {
+        let width = self.width();
+        [   
+            width+1, width-1, 1usize.wrapping_sub(width), 0usize.wrapping_sub(1+width),
+            1, width, usize::MAX, 0usize.wrapping_sub(width),
+        
+        ]
+    }
+
     #[inline]
     pub fn values(&self) ->  impl Iterator<Item = T> {
         self.vec.iter().copied()

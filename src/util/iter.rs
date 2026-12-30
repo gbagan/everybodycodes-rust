@@ -4,7 +4,7 @@ use std::{marker::PhantomData, ops::AddAssign};
 use num_traits::{ConstZero, PrimInt};
 
 pub trait AOCIter: Iterator+Sized {
-    fn all_equal(self: &mut Self) -> bool where Self: Sized, Self::Item: Eq {
+    fn all_equal(&mut self) -> bool where Self: Sized, Self::Item: Eq {
         if let Some(first) = self.next() {
             self.all(|x| x == first)
         } else {
@@ -45,7 +45,7 @@ pub trait AOCIter: Iterator+Sized {
         Self::Item: AddAssign + ConstZero + Copy
     {   
         let mut sum = Self::Item::ZERO;
-        let mut psums = vec!(Self::Item::ZERO);
+        let mut psums = vec![Self::Item::ZERO];
         for x in self {
             sum += x;
             psums.push(sum);
@@ -381,18 +381,6 @@ fn tuples_test() {
     assert_eq!(a, 0);
     assert_eq!(b, 1);
 }
-
-
-
-
-pub struct Product<I, J> where I: Iterator {
-    iter1: I,
-    current_a: Option<Option<I::Item>>,
-    iter2: J,
-    iter2_orig: J,
-}
-
-
 pub struct WithPutBack<A, I> {
     back: Vec<A>,
     iter: I,
@@ -415,49 +403,6 @@ impl<A, I> Iterator for WithPutBack<A, I> where
 
     }
 }
-
-
-
-
-pub fn cartesian_product<I, J>(iter1: I, iter2: J) -> Product<I, J> where
-    I: Iterator,
-    J: Clone + Iterator,
-    I::Item: Clone,
-{
-    Product { iter1, current_a: None, iter2: iter2.clone(), iter2_orig: iter2, }
-
-}
-
-impl<I, J> Iterator for Product<I, J> where
-    I: Iterator,
-    J: Clone + Iterator,
-    I::Item: Clone 
-{
-    type Item = (I::Item, J::Item);
-
-
-    fn next(&mut self) -> Option<Self::Item> {
-
-        let Self { iter1, current_a, iter2, iter2_orig} = self;
-
-        let b = match iter2.next() {
-            Some(x) => x,
-            None => {
-                *iter2 = iter2_orig.clone();
-                match iter2.next() {
-                    None => return None,
-                    Some(x) => {
-                        *current_a = Some(iter1.next());
-                        x
-                    }
-                }
-            }
-        };
-
-        current_a.get_or_insert_with(|| iter1.next()).as_ref().map(|a| (a.clone(), b))
-    }
-}
-
 
 pub fn iterate<A, F>(state: A, f: F) -> Iterate<A, F> 
 where F: FnMut(&A) -> A

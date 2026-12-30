@@ -18,7 +18,7 @@ pub fn part3(input: &str) -> usize {
     let records = create_reverse_records(input);
     let mut seen = HashSet::with_capacity(2000);
     let mut counter = HashMap::with_capacity(2000);
-    for start in [b"NULLv1".as_slice(), &b"NULLv2".as_slice(), &b"NULLv3".as_slice()] {
+    for start in [b"NULLv1".as_slice(), b"NULLv2".as_slice(), b"NULLv3".as_slice()] {
         seen.clear();
         traverse_records(&records, &mut seen, start);
         for &item in &seen {

@@ -12,12 +12,14 @@ use cbc::cipher::{BlockModeDecrypt, KeyIvInit};
 use aoc::*;
 use zip::ZipArchive;
 
+type SolutionFunc = fn(&String) -> (String, Duration);
+
 struct Solution {
     year: String,
     quest: String,
-    func1: fn(&String) -> (String, Duration),
-    func2: fn(&String) -> (String, Duration),
-    func3: fn(&String) -> (String, Duration),
+    func1: SolutionFunc,
+    func2: SolutionFunc,
+    func3: SolutionFunc
 }
 
 macro_rules! solution {
@@ -92,7 +94,7 @@ fn solve(arg_year: Option<String>, arg_quest: Option<String>, cmd: Cmd) {
             println!("{year} Quest {quest}.");
         }
         for (part, (path, func)) in paths.iter().zip(funcs).enumerate() {
-            if let Ok(data) = read_to_string(&path) {
+            if let Ok(data) = read_to_string(path) {
                 let (result, mut elapsed) = func(&data);
                 if cmd == Cmd::Solve {
                     println!("    Part {}: {result}", part+1);
@@ -172,16 +174,16 @@ fn decode_hex(hex: &str) -> Result<Vec<u8>, String> {
 
 pub fn download_notes(cookie: &str, event: &str, quest: &str, part: &str) -> Result<String, String> {
     let url = "https://api.everybody.codes/user/me";
-    let seed = request(&cookie, url, "seed")
+    let seed = request(cookie, url, "seed")
         .map_err(|e| format!("{e}. The session cookie is probably expired or invalid, log in again and update ~/everybodycodes.session"))?;
     if seed == "0" {
         return Err("Invalid seed parameter. Check that session cookie is valid".to_string());
     }
 
     let url = format!("https://everybody.codes/assets/{event}/{quest}/input/{seed}.json");
-    let encrypted = request(&cookie, &url, &part.to_string())
+    let encrypted = request(cookie, &url, part)
         .map_err(|e| format!("Unable to read encrypted data ({e}). Check that event, quest and part are correct"))?;
-    let key = request(&cookie, &format!("https://api.everybody.codes/event/{event}/quest/{quest}"), &format!("key{part}"))
+    let key = request(cookie, &format!("https://api.everybody.codes/event/{event}/quest/{quest}"), &format!("key{part}"))
         .map_err(|e| format!("Unable to read decryption key ({e}). Check that previous parts are solved"))?;
 
     let key = key.as_bytes();
@@ -229,7 +231,7 @@ fn download(arg_year: &Option<String>, arg_quest: &Option<String>) {
 
         for part in ["1", "2", "3"] {
             let path = Path::new("input").join(&year).join(&quest).join(part);
-            if let Err(e) = download_to(&session, &year, &quest2, part, &path) {
+            if let Err(e) = download_to(session, &year, quest2, part, &path) {
                 println!("{e}");
                 return;
             }
@@ -307,7 +309,7 @@ fn test100(arg_year: &Option<String>, arg_quest: &Option<String>) {
     }
 }
 
-fn test_file(year: &String, quest: &String, funcs: [&fn(&String) -> (String, Duration); 3]) -> Result<(), String> {
+fn test_file(year: &String, quest: &String, funcs: [&SolutionFunc; 3]) -> Result<(), String> {
     let path = &Path::new("input").join(year).join(format!("{quest}.zip"));
     let file = File::open(path).map_err(|_| format!("Cannot open {}", path.display()))?;
     let mut archive = ZipArchive::new(file).map_err(|_| format!("Cannot unzip {}", path.display()))?;
@@ -363,6 +365,7 @@ fn solutions() -> Vec<Solution> {
     vec![
         solution!(year2024, quest01),
         solution!(year2024, quest02),
+        solution!(year2024, quest03),
 
         solution!(year2026, quest01),
         solution!(year2026, quest02),

@@ -15,8 +15,8 @@ where A: Ord + Num + Signed + Copy + AddAssign + DivAssign
             mat.swap(i, j);
         }
         let factor = mat[i][i];
-        for k in 0..n+1 {
-            mat[i][k] /= factor;
+        for v in &mut mat[i] {
+            *v /= factor;
         }
 
         for j in (0..n).filter(|&j| j != i) {

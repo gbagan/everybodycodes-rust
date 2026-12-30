@@ -100,7 +100,7 @@ impl BipartiteGraph {
         let mut right_match = vec![usize::MAX; m];
         let mut size = 0;
         let mut queue = VecDeque::new();
-        let mut path = vec!();
+        let mut path = vec![];
         let mut dist = vec![u32::MAX; n];
         let mut it = vec![0; n];
         loop {

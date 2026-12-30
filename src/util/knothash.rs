@@ -19,7 +19,8 @@ pub fn knothash(input: &str) -> [u8;16] {
     let mut lengths: Vec<_> = input.bytes().map(|l| l as usize).collect(); 
     lengths.extend([17, 31, 73, 47, 23]);
     let sparse_hash = reverse(&lengths, 64);
-    sparse_hash.chunks_exact(16)
+    sparse_hash.as_chunks::<16>().0
+        .iter()
         .map(|chunk| chunk.iter().fold(0, |x, y| x^y))
         .collect::<Vec<_>>()
         .try_into()

@@ -133,7 +133,7 @@ fn get_tunnels<const PART1: bool>(input: &str) -> (Vec<Tunnel>, u64) {
     }
 
 
-    let mut tunnels2: Vec<_> = tunnels.iter().cloned().filter(|t| t.sulphur > 0).collect();
+    let mut tunnels2: Vec<_> = tunnels.iter().filter(|t| t.sulphur > 0).cloned().collect();
     
     let comeback = |ext: u64, tunnel: &Tunnel| {
         ext.abs_diff(tunnel.extremity1) + ext.abs_diff(tunnel.extremity2) + tunnel.length 

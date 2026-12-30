@@ -23,8 +23,7 @@ fn solve(input: &str, copies: usize) -> (u32, usize) {
     while let Some(&first) = shelf.first() {
         output.clear();
         let mut slice = shelf.as_slice();
-        loop {
-            let Some(i) = slice.iter().position(|&c| c != first) else { break }; 
+        while let Some(i) = slice.iter().position(|&c| c != first) { 
             slice = &slice[i..];
             let j  = slice.iter().rposition(|&c| c == first).map(|j| j+1).unwrap_or(0);
             let (s1, s2) = slice.split_at(j);

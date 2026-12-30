@@ -2,7 +2,7 @@ use std::collections::VecDeque;
 use crate::util::{iter::*, parser::*};
 
 pub fn part1(input: &str) -> u64 {
-    let mut branches = vec!();
+    let mut branches = vec![];
     input
         .iter_unsigned()
         .tuples()

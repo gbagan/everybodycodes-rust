@@ -92,7 +92,7 @@ fn length_test () {
 
 #[test]
 fn disjoint_union_test () {
-    let ranges = vec!(Range::new(3, 4), Range::new(0, 1), Range::new(6, 7), Range::new(1, 2));
-    let expected = vec!(Range::new(0, 4), Range::new(6, 7));
+    let ranges = vec![Range::new(3, 4), Range::new(0, 1), Range::new(6, 7), Range::new(1, 2)];
+    let expected = vec![Range::new(0, 4), Range::new(6, 7)];
     assert_eq!(ranges.iter().copied().to_disjoint_union(), expected);
 }

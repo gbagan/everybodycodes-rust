@@ -42,7 +42,7 @@ pub fn part3(input: &str) -> u32 {
     let mut counter = 0;
     let mut new_warriors = 0;
     for (step, starts) in steps_and_starts.iter().cycle() {
-        counter += count_energy_and_update(&mut grid, &mut new_warriors, *step, &starts);
+        counter += count_energy_and_update(&mut grid, &mut new_warriors, *step, starts);
         if new_warriors >= 100_000 {
             break;
         }
@@ -95,8 +95,8 @@ fn count_energy_and_update(grid: &mut Grid<u8>, new_warriors: &mut u32, step: us
 }
 
 fn top_left_starts(width: i32, height: i32) -> impl Iterator<Item=(i32, i32, i32)> {
-    let mid_width = width as i32 / 2;
-    let mid_height = height as i32 / 2;
+    let mid_width = width / 2;
+    let mid_height = height / 2;
     (0..=mid_width).map(move |x| {
         let y = mid_height - x;
         if y >= 0 { (x, y, height - y) } else { (x - y, 0, height + y) }
@@ -104,8 +104,8 @@ fn top_left_starts(width: i32, height: i32) -> impl Iterator<Item=(i32, i32, i32
 }
 
 fn top_right_starts(width: i32, height: i32) -> impl Iterator<Item=(i32, i32, i32)> {
-    let mid_width = width as i32 / 2;
-    let mid_height = height as i32 / 2;
+    let mid_width = width / 2;
+    let mid_height = height / 2;
     (0..=mid_width).map(move |x| {
         let y = mid_height - x;
         if y >= 0 { (width - x - 1, y, height - y) } else { (width - x + y - 1, 0, height + y) }
@@ -113,8 +113,8 @@ fn top_right_starts(width: i32, height: i32) -> impl Iterator<Item=(i32, i32, i3
 }
 
 fn bottom_left_starts(width: i32, height: i32) -> impl Iterator<Item=(i32, i32, i32)> {
-    let mid_width = width as i32 / 2;
-    let mid_height = height as i32 / 2;
+    let mid_width = width / 2;
+    let mid_height = height / 2;
     (0..=mid_width).map(move |x| {
         let y = mid_height - x;
         if y >= 0 { (x, height - y - 1, height - y) } else { (x - y, height - 1, height + y) }
@@ -122,8 +122,8 @@ fn bottom_left_starts(width: i32, height: i32) -> impl Iterator<Item=(i32, i32, 
 }
 
 fn bottom_right_starts(width: i32, height: i32) -> impl Iterator<Item=(i32, i32, i32)> {
-    let mid_width = width as i32 / 2;
-    let mid_height = height as i32 / 2;
+    let mid_width = width / 2;
+    let mid_height = height / 2;
     (0..=mid_width).map(move |x| {
         let y = mid_height - x;
         if y >= 0 { (width - x - 1, height - y - 1, height - y) } else { (width - x + y - 1, height - 1, height + y) }
@@ -131,8 +131,8 @@ fn bottom_right_starts(width: i32, height: i32) -> impl Iterator<Item=(i32, i32,
 }
 
 fn left_starts(width: i32, height: i32) -> impl Iterator<Item=(i32, i32, i32)> {
-    let mid_width = width as i32 / 2;
-    let mid_height = height as i32 / 2;
+    let mid_width = width / 2;
+    let mid_height = height / 2;
     (0..height).map(move |y| {
         let x = (mid_height - y).abs();
         (x, y, mid_width + 1 - x)
@@ -140,8 +140,8 @@ fn left_starts(width: i32, height: i32) -> impl Iterator<Item=(i32, i32, i32)> {
 }
 
 fn right_starts(width: i32, height: i32) -> impl Iterator<Item=(i32, i32, i32)> {
-    let mid_width = width as i32 / 2;
-    let mid_height = height as i32 / 2;
+    let mid_width = width / 2;
+    let mid_height = height / 2;
     (0..height).map(move |y| {
         let x = (mid_height - y).abs();
         (width - 1 - x, y, mid_width + 1 - x)
