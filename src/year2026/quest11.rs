@@ -26,7 +26,7 @@ pub fn part2(input: &str) -> u32 {
                 graph.sum_of_distances()
             }
         )
-        .reduce(|| u32::MAX, |&a, &b| a.min(b));
+        .min(u32::MAX);
     let d = cycle_strain(n as u32, 3 as u32);
     d - best
 }
@@ -48,7 +48,7 @@ pub fn part3(input: &str) -> u32 {
                 .min()
                 .unwrap()
         })
-        .reduce(|| u32::MAX, |&a, &b| a.min(b));
+        .min(u32::MAX);
     let d = cycle_strain(graph.order() as u32, 3 as u32);
     d - best
 }

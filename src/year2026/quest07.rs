@@ -19,7 +19,7 @@ pub fn part3(input: &str) -> u32 {
     (0..network.len())
         .par_iter()
         .map(|start| solve2::<10, MAX_ENERGY>(&network, start))
-        .reduce(|| 0, |&x, &y| x.max(y))
+        .max(0)
 }
 
 fn parse_network(input: &str) -> (Vec<usize>, Vec<(u32, usize, usize)>) {

@@ -50,7 +50,7 @@ pub fn part3(input: &str) -> u32 {
                 reorder(edges.iter().copied().rev(), &mut edges2, u, v);
                 kruskal(&edges2)
             }).min().unwrap()
-        }).reduce(|| u32::MAX, |&x, &y| x.min(y))
+        }).min(u32::MAX)
 }
 
 fn build_edges(input: &str) -> ([bool; 128 - OUTER as usize], Vec<Edge>) {

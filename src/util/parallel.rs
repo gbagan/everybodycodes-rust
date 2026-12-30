@@ -85,6 +85,22 @@ pub trait ParallelIterator: Sized + Send {
     {
         self.reduce(Self::Item::zero, |&x, &y| x+y)
     }
+
+    fn min(self, default: Self::Item) -> Self::Item
+    where
+        Self: Sized + Send + Sync,
+        Self::Item: Ord + Copy + Sync,
+    {
+        self.reduce(|| default, |&x, &y| x.min(y))
+    }
+
+    fn max(self, default: Self::Item) -> Self::Item
+    where
+        Self: Sized + Send + Sync,
+        Self::Item: Ord + Copy + Sync,
+    {
+        self.reduce(|| default, |&x, &y| x.max(y))
+    }
 }
 
 
