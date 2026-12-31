@@ -79,7 +79,7 @@ fn solve(input: &str, required_sulphur: u64, exact: bool) -> u64 {
             }
         }
     }
-    
+
     let remaining = (5 * cycle_sulphur + 30).next_multiple_of(cycle_sulphur) + required_sulphur % cycle_sulphur; 
     let skipped_sulphur = required_sulphur - remaining;
     let skipped_len = skipped_sulphur * cycle_len / cycle_sulphur;

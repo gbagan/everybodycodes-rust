@@ -1,4 +1,4 @@
-use ahash::{HashMap, HashMapExt};
+use challenge_utils::hash::*;
 use arrayvec::ArrayVec;
 
 type Tree<'a> = HashMap<&'a str, ArrayVec<&'a str, 5>>;

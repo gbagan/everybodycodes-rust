@@ -12,6 +12,7 @@ pub fn part1(input: &str) -> u32 {
 
 pub fn part2(input: &str) -> u32 {
     let graph = parse_graph(input, 3);
+    let matrix = DistMatrix::from_graph(&graph);
     let n = graph.order();
     let candidates: Vec<_> = (0..n-4).flat_map(|i| (i+4..n).map(move |j| (i, j))).collect();
     
@@ -21,9 +22,7 @@ pub fn part2(input: &str) -> u32 {
             if graph.has_edge(i, j) {
                 u32::MAX
             } else {
-                let mut graph = graph.clone();
-                graph.add_edge(i, j);
-                graph.sum_of_distances()
+                matrix.sum_with_edge(i, j)
             }
         )
         .min(u32::MAX);
@@ -52,6 +51,7 @@ pub fn part3(input: &str) -> u32 {
     let d = cycle_strain(graph.order() as u32, 3);
     d - best
 }
+
 
 fn parse_graph(input: &str, k: usize) -> Graph {
     let mut it = input.iter_unsigned::<usize>();
@@ -127,6 +127,67 @@ fn cycle_strain(n: u32, k: u32) -> u32 {
             + if n.is_multiple_of(2) { n.div_ceil(2*k) } else { 0 };
     n * p
 }
+
+#[derive(Clone)]
+struct DistMatrix {
+    mat: Vec<u8>,
+    width: usize,
+}
+
+impl DistMatrix {
+    fn from_graph(graph: &Graph) -> Self {
+        let width = graph.order();
+        let mut mat = vec![0; width * width];
+
+        for u in 0..width {
+            let mut visited = 1u128 << u;
+            let mut frontier = visited;
+            let mut distance = 0;
+            while frontier != 0 {
+                let mut neighbors = 0;
+                while frontier != 0 {
+                    let v = frontier.trailing_zeros() as usize;
+                    mat[u * width + v] = distance;
+                    mat[v * width + u] = distance;
+                    frontier &= frontier - 1;
+                    neighbors |= graph.nbors[v];
+                }
+                let next = neighbors & !visited;
+                visited |= next;
+                frontier = next;
+                distance += 1;
+            }
+        }
+        Self { width, mat }
+    }
+
+    fn _add_edge(&mut self, u: usize, v: usize) {
+        let width = self.width;
+        for x in 0..width {
+            for y in x+1..width {
+                let d1 = self.mat[x + y * width];
+                let d2 = 1 + self.mat[x + u * width] + self.mat[v + y * width];
+                let d3 = 1 + self.mat[x + v * width] + self.mat[u + y * width];
+                let d = d1.min(d2).min(d3);
+                self.mat[x + y * width] = d;
+                self.mat[y + x * width] = d;
+            }
+        }
+    }
+
+    fn sum_with_edge(&self, u: usize, v: usize) -> u32 {
+        let width = self.width;
+        2 * (0..width)
+            .flat_map(|x| (x+1..width).map(move |y| {
+                let d = self.mat[x + y * width];
+                let d1 = 1 + self.mat[x + u * width] + self.mat[v + y * width];
+                let d2 = 1 + self.mat[x + v * width] + self.mat[u + y * width];
+                d.min(d1).min(d2) as u32
+            }))
+            .sum::<u32>()
+    }
+}
+
 
 const MATCHINGS: [[(usize, usize); 4]; 105] = {
     const fn next_not_seen(seen: &[bool; 8]) -> usize {

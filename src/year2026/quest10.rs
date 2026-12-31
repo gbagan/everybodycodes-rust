@@ -1,5 +1,4 @@
-use challenge_utils::grid::Grid;
-use ahash::{HashMap, HashMapExt};
+use challenge_utils::{grid::*, hash::*};
 use arrayvec::ArrayVec;
 
 const UP: u32 = 0;

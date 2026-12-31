@@ -1,8 +1,6 @@
 // minimum spanning tree, Kruskal
 
-use ahash::{HashMap, HashMapExt};
-
-use challenge_utils::{grid::*, parallel::*, unionfind::*};
+use challenge_utils::{grid::*, hash::*, parallel::*, unionfind::*};
 
 type Edge = ((u8, u8), u32);
 

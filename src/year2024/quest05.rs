@@ -1,6 +1,5 @@
 use std::collections::VecDeque;
-use ahash::{HashMap, HashMapExt};
-use challenge_utils::parse::*;
+use challenge_utils::{hash::*, parse::*};
 
 type Col = u32;
 

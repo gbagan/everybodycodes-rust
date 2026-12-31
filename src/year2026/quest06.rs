@@ -1,4 +1,4 @@
-use ahash::{HashMap, HashMapExt, HashSet, HashSetExt};
+use challenge_utils::hash::*;
 
 pub fn part1(input: &str) -> usize {
     let records = create_records(input);

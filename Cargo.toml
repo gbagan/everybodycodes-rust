@@ -11,12 +11,11 @@ overflow-checks = false
 
 [dependencies]
 aes = "0.9"
-ahash = "0.8"
 ansi_term = "0.12"
 arrayvec = "0.7"
 cbc = { version = "0.2", features = ["alloc"] }
 const_for = "0.1"
-either = "1.19.0"
+either = "1"
 memchr = "2"
 num-traits = "0.2"
 serde_json = "1"
