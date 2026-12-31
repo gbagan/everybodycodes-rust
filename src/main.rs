@@ -288,7 +288,7 @@ fn markdown(arg_year: String) {
         let time3 = &times[2];
 
         let quest2 = quest.trim_start_matches("0");
-        println!("| [{quest2}](https://everybody.codes/event/{year}/quests/{quest2}) | [source](https://github.com/gbagan/everybodycodes-rust/blob/master/src/year{year}/quest{quest}.rs) | {time1} | {time2} | {time3} |");
+        println!("| [{quest2}](https://everybody.codes/event/{year}/quests/{quest2}) | [source](https://github.com/gbagan/everybodycodes-rust/blob/main/src/year{year}/quest{quest}.rs) | {time1} | {time2} | {time3} |");
         
     }
     // println!(" | Total |     | {} μs | | | |", duration.as_micros());
@@ -368,6 +368,7 @@ fn solutions() -> Vec<Solution> {
         solution!(year2024, quest03),
         solution!(year2024, quest04),
         solution!(year2024, quest05),
+        solution!(year2024, quest06),
 
         solution!(year2026, quest01),
         solution!(year2026, quest02),
