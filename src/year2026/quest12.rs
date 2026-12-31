@@ -1,7 +1,7 @@
 // vertex cover, maximum matching, Hopcroft-Karp algorithm
 
 use std::collections::VecDeque;
-use crate::util::grid::*;
+use challenge_utils::grid::*;
 
 pub fn part1(input: &str) -> usize {
     let mut grid = Grid::parse_with_padding(input, b'.');

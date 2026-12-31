@@ -1,4 +1,4 @@
-use crate::util::{iter::*, parser::*};
+use challenge_utils::{iter::*, parser::*};
 
 pub fn part1(input: &str) -> usize {
     let results: Vec<(usize, usize, usize, usize)> = input.iter_unsigned().tuples().collect();

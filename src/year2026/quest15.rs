@@ -1,6 +1,6 @@
 use either::Either;
 
-use crate::util::{graph::search::dijkstra_with_buckets_and_tabulate, grid::*};
+use challenge_utils::{graph::search::dijkstra_with_buckets_and_tabulate, grid::*};
 
 #[derive(Clone)]
 struct Tunnel {

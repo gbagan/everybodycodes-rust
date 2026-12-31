@@ -1,4 +1,4 @@
-use crate::util::parallel::*;
+use challenge_utils::parallel::*;
 
 pub fn part1(input: &str) -> u32 {
     input.lines().map(|line| score(line, is_valid)).sum()

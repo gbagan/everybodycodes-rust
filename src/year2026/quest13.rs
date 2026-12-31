@@ -1,4 +1,4 @@
-use crate::util::{iter::*, math::*, parser::*};
+use challenge_utils::{iter::*, math::*, parser::*};
 
 struct Hand {
     speed: i64,

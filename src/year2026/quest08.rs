@@ -1,4 +1,4 @@
-use crate::util::grid::*; 
+use challenge_utils::grid::*; 
 
 pub fn part1(input: &str) -> u32 {
     let grid = Grid::parse(input);

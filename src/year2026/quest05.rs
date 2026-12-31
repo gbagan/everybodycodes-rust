@@ -1,4 +1,4 @@
-use crate::util::grid::Grid;
+use challenge_utils::grid::Grid;
 
 const FLAG: u8 = 16;
 const INFINITY: u32 = u32::MAX;

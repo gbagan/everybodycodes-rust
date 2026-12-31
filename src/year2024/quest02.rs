@@ -1,6 +1,6 @@
 // tries, prefix trees
 
-use crate::util::{grid::*, trie::*};
+use challenge_utils::{grid::*, trie::*};
 
 pub fn part1(input: &str) -> u32 {
     let (needles, text) = input.split_once("\n\n").unwrap();

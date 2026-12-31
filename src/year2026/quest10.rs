@@ -1,4 +1,4 @@
-use crate::util::grid::Grid;
+use challenge_utils::grid::Grid;
 use ahash::{HashMap, HashMapExt};
 use arrayvec::ArrayVec;
 

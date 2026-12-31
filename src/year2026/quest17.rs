@@ -1,5 +1,5 @@
 use std::collections::VecDeque;
-use crate::util::grid::*;
+use challenge_utils::grid::*;
 
 const SOUTH: usize = 0;
 const WEST: usize = 1;

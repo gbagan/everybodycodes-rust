@@ -1,6 +1,6 @@
 use const_for::*;
 
-use crate::util::{foreach_permutation, iter::*};
+use challenge_utils::{foreach_permutation, iter::*};
 
 const K: usize = 0;
 const C: usize = 1;

@@ -1,5 +1,5 @@
 use std::collections::VecDeque;
-use crate::util::{iter::*, parser::*};
+use challenge_utils::{iter::*, parser::*};
 
 pub fn part1(input: &str) -> u64 {
     let mut branches = vec![];

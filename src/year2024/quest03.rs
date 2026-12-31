@@ -1,7 +1,7 @@
-use crate::util::grid::Grid;
+use challenge_utils::grid::Grid;
 
 pub fn part1(input: &str) -> u32 {
-    let mut grid = Grid::parse_with_padding(input, b'.');
+    let mut grid = Grid::parse(input);
     let offsets = grid.offsets();
     solve(&mut grid, &offsets)
 }

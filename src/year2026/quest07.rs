@@ -1,4 +1,4 @@
-use crate::util::{parallel::*, parser::*};
+use challenge_utils::{parallel::*, parser::*};
 
 const MAX_ENERGY: u32 = 1_000_000;
 

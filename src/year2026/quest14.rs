@@ -2,7 +2,7 @@
 
 use ahash::{HashMap, HashMapExt};
 
-use crate::util::{grid::*, parallel::*, unionfind::*};
+use challenge_utils::{grid::*, parallel::*, unionfind::*};
 
 type Edge = ((u8, u8), u32);
 
