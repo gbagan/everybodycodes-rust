@@ -1,4 +1,4 @@
-use challenge_utils::{parallel::*, parser::*};
+use challenge_utils::{parallel::*, parse::*};
 
 const MAX_ENERGY: u32 = 1_000_000;
 

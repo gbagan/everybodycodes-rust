@@ -1,4 +1,4 @@
-use challenge_utils::parser::*;
+use challenge_utils::parse::*;
 
 pub fn part1(input: &str) -> u32 {
     input.iter_unsigned().map(complete_square).sum()

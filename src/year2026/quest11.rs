@@ -1,6 +1,6 @@
 // sum of distances
 
-use challenge_utils::{iter::*, parallel::*, parser::*};
+use challenge_utils::{iter::*, parallel::*, parse::*};
 use const_for::*;
 
 pub fn part1(input: &str) -> u32 {

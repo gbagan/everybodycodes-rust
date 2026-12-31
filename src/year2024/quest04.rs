@@ -1,4 +1,4 @@
-use challenge_utils::parser::ParserIter;
+use challenge_utils::parse::*;
 
 pub fn part1(input: &str) -> usize {
     let values: Vec<_> = input.iter_unsigned().collect();

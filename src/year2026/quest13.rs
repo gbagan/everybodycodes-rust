@@ -1,4 +1,4 @@
-use challenge_utils::{iter::*, math::*, parser::*};
+use challenge_utils::{iter::*, math::*, parse::*};
 
 struct Hand {
     speed: i64,
