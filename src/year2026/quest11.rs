@@ -18,6 +18,7 @@ pub fn part2(input: &str) -> u32 {
     
     let best = candidates
         .par_iter()
+        //.num_threads(8)
         .map(|&(i, j)|
             if graph.has_edge(i, j) {
                 u32::MAX
